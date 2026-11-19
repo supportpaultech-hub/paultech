@@ -105,7 +105,7 @@ const About = () => {
               <div>
                 {/* Header: Photo + Name/Role side-by-side */}
                 <div className="flex items-center sm:items-start gap-3.5 sm:gap-5 mb-3.5 sm:mb-4">
-                  <div className="w-20 h-24 sm:w-36 sm:h-44 md:w-40 md:h-48 shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700/80 shadow-md bg-slate-900">
+                  <div className="w-24 sm:w-36 md:w-44 aspect-[3/4] shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700/80 shadow-md bg-slate-900">
                     <img 
                       src="/images/team/abhijeet-paul.jpg" 
                       alt="Abhijeet Paul - Founder & Director" 
@@ -161,26 +161,26 @@ const About = () => {
               </div>
             </div>
 
-            {/* Box 2: Right - Dr. Surjit Paul */}
+            {/* Box 2: Right - Dr. Surojit Paul */}
             <div className="bg-slate-800/85 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 border border-slate-700/60 shadow-xl flex flex-col justify-between hover:border-slate-600 transition-all duration-300">
               <div>
                 {/* Header: Photo + Name/Role side-by-side */}
                 <div className="flex items-center sm:items-start gap-3.5 sm:gap-5 mb-3.5 sm:mb-4">
-                  <div className="w-20 h-24 sm:w-36 sm:h-44 md:w-40 md:h-48 shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700/80 shadow-md bg-slate-900">
+                  <div className="w-24 sm:w-36 md:w-44 aspect-[3/4] shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700/80 shadow-md bg-slate-900">
                     <img 
-                      src="/images/team/surjit-paul.jpg" 
-                      alt="Dr. Surjit Paul - Co-Founder" 
+                      src="/images/team/surojit-paul.jpg" 
+                      alt="Dr. Surojit Paul - Co-Founder" 
                       className="w-full h-full object-cover object-top"
                       onError={(e) => {
                         e.target.onerror = null;
-                        e.target.src = "/images/team/default-avatar.svg";
+                        e.target.src = "/images/team/surjit-paul.jpg";
                       }}
                     />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg sm:text-xl font-bold text-white tracking-wide">
-                      Dr. Surjit Paul
+                      Dr. Surojit Paul
                     </h3>
                     <p className="text-cyan-400 text-xs sm:text-sm font-semibold mt-0.5">
                       Co-Founder
