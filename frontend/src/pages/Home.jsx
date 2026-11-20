@@ -275,6 +275,7 @@ const Home = () => {
     try {
       setSubmitting(true);
       const formData = new FormData();
+      formData.append('applicationType', 'Internship');
       formData.append('jobTitle', `${domain} Industrial Internship (${internshipMode})`);
       formData.append('candidateName', candidateName);
       formData.append('candidateEmail', candidateEmail);

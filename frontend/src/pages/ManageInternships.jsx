@@ -32,7 +32,7 @@ const ManageInternships = () => {
   const fetchApplications = async () => {
     try {
       setLoadingApps(true);
-      const res = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
+      const res = await axios.get(`${API_BASE_URL}/api/jobs/applications?type=Internship`);
       // Filter strictly for internship applications or candidates who applied for an internship track
       const internApps = (res.data || []).filter(a => {
         if (a.applicationType) return a.applicationType === 'Internship';

@@ -8,7 +8,7 @@ const jobApplicationSchema = new mongoose.Schema({
   applicationType: {
     type: String,
     enum: ['Job', 'Internship'],
-    default: 'Job'
+    required: true
   },
   jobTitle: {
     type: String,

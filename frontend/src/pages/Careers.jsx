@@ -91,7 +91,8 @@ const Careers = () => {
       if (selectedJob && selectedJob._id) {
         formData.append('jobId', selectedJob._id);
       }
-      formData.append('applicationType', 'Job');
+      const isIntern = selectedJob?.type === 'Internship' || (selectedJob?.title || '').toLowerCase().includes('intern');
+      formData.append('applicationType', isIntern ? 'Internship' : 'Job');
       formData.append('jobTitle', selectedJob ? selectedJob.title : 'General Application');
       formData.append('candidateName', candidateName);
       formData.append('candidateEmail', candidateEmail);

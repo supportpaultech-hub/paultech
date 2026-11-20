@@ -210,26 +210,28 @@ exports.applyForJob = async (req, res) => {
       return res.status(400).json({ error: 'Resume upload is compulsory. Please attach your PDF/DOC resume.' });
     }
 
-    // Determine application type ('Job' vs 'Internship')
+    // Bulletproof determination of application type ('Job' vs 'Internship')
+    const titleLower = (jobTitle || '').toLowerCase();
+    const expLower = (experience || '').toLowerCase();
+    const isInternKeywords = titleLower.includes('intern') || expLower.includes('student') || expLower.includes('batch') || expLower.includes('college');
+    const isPaidInternship = Boolean(paymentId) || Number(registrationFee) > 0;
+
     let appType = applicationType;
-    if (!appType && jobId) {
+    if (appType === 'Internship' || isInternKeywords || isPaidInternship) {
+      appType = 'Internship';
+    } else if (jobId) {
       try {
         const linkedJob = await Job.findById(jobId);
-        if (linkedJob && linkedJob.type) {
-          appType = linkedJob.type;
+        if (linkedJob && linkedJob.type === 'Internship') {
+          appType = 'Internship';
+        } else {
+          appType = 'Job';
         }
       } catch (e) {
-        // ignore
-      }
-    }
-    if (!appType) {
-      const titleLower = (jobTitle || '').toLowerCase();
-      const expLower = (experience || '').toLowerCase();
-      if (titleLower.includes('intern') || expLower.includes('student') || expLower.includes('batch')) {
-        appType = 'Internship';
-      } else {
         appType = 'Job';
       }
+    } else {
+      appType = 'Job';
     }
 
     const isInternship = appType === 'Internship';
