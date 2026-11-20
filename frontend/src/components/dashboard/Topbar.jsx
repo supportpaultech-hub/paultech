@@ -96,11 +96,15 @@ const Topbar = ({ role = 'admin', isCollapsed = false, onToggleSidebar }) => {
           const allApps = appsRes.data || [];
 
           const interns = allApps.filter(a => {
+            if (a.applicationType) return a.applicationType === 'Internship';
             const titleLower = (a.jobTitle || '').toLowerCase();
             const expLower = (a.experience || '').toLowerCase();
             return titleLower.includes('intern') || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
           });
-          const jobs = allApps.filter(a => !interns.some(ia => ia._id === a._id));
+          const jobs = allApps.filter(a => {
+            if (a.applicationType) return a.applicationType === 'Job';
+            return !interns.some(ia => ia._id === a._id);
+          });
 
           const pendingInterns = interns.filter(a => !a.status || a.status === 'Pending' || a.status === 'Pending Review');
           const pendingJobs = jobs.filter(a => !a.status || a.status === 'Pending' || a.status === 'Pending Review');

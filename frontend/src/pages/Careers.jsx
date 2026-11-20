@@ -91,10 +91,12 @@ const Careers = () => {
       if (selectedJob && selectedJob._id) {
         formData.append('jobId', selectedJob._id);
       }
+      formData.append('applicationType', 'Job');
       formData.append('jobTitle', selectedJob ? selectedJob.title : 'General Application');
       formData.append('candidateName', candidateName);
       formData.append('candidateEmail', candidateEmail);
       formData.append('candidatePhone', candidatePhone);
+      formData.append('domain', '');
       formData.append('experience', experience);
       formData.append('coverNote', coverNote);
       formData.append('resume', resumeFile);

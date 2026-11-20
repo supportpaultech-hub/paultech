@@ -104,7 +104,10 @@ const ManageJobs = () => {
     try {
       setLoadingApps(true);
       const res = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
-      const fullTimeApps = (res.data || []).filter(a => !a.jobTitle?.toLowerCase().includes('intern'));
+      const fullTimeApps = (res.data || []).filter(a => {
+        if (a.applicationType) return a.applicationType === 'Job';
+        return !a.jobTitle?.toLowerCase().includes('intern');
+      });
       setApplications(fullTimeApps);
     } catch (err) {
       console.error('Error fetching applications:', err);

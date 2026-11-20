@@ -77,9 +77,10 @@ export default function Applications({ user }) {
       const allApps = res.data || [];
       // Filter for student / internship applications
       const internApps = allApps.filter(a => {
+        if (a.applicationType) return a.applicationType === 'Internship';
         const titleLower = (a.jobTitle || '').toLowerCase();
         const expLower = (a.experience || '').toLowerCase();
-        return titleLower.includes('intern') || a.domain || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
+        return titleLower.includes('intern') || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
       });
       setApplications(internApps);
     } catch (err) {

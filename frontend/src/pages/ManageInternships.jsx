@@ -35,9 +35,10 @@ const ManageInternships = () => {
       const res = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
       // Filter strictly for internship applications or candidates who applied for an internship track
       const internApps = (res.data || []).filter(a => {
+        if (a.applicationType) return a.applicationType === 'Internship';
         const titleLower = (a.jobTitle || '').toLowerCase();
         const expLower = (a.experience || '').toLowerCase();
-        return titleLower.includes('intern') || a.domain || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
+        return titleLower.includes('intern') || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
       });
       setApplications(internApps);
     } catch (err) {

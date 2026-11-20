@@ -5,6 +5,11 @@ const jobApplicationSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Job'
   },
+  applicationType: {
+    type: String,
+    enum: ['Job', 'Internship'],
+    default: 'Job'
+  },
   jobTitle: {
     type: String,
     required: true,
@@ -33,7 +38,7 @@ const jobApplicationSchema = new mongoose.Schema({
   },
   domain: {
     type: String,
-    default: 'MERN stack'
+    default: ''
   },
   duration: {
     type: Number,
@@ -73,12 +78,12 @@ const jobApplicationSchema = new mongoose.Schema({
   },
   registrationFee: {
     type: Number,
-    default: 1000
+    default: 0
   },
   paymentStatus: {
     type: String,
     enum: ['Pending', 'Completed', 'Failed', 'Exempted'],
-    default: 'Completed'
+    default: 'Pending'
   },
   paymentId: {
     type: String,

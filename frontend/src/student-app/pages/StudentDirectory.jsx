@@ -88,7 +88,7 @@ export default function StudentDirectory({ user }) {
       const allApps = res.data || [];
       const pending = allApps.filter(a => {
         const isPending = !a.status || a.status === 'Pending' || a.status === 'Pending Review';
-        const isIntern = (a.jobTitle || '').toLowerCase().includes('intern') || a.domain || (a.experience || '').toLowerCase().includes('student');
+        const isIntern = a.applicationType === 'Internship' || (!a.applicationType && ((a.jobTitle || '').toLowerCase().includes('intern') || (a.experience || '').toLowerCase().includes('student') || (a.experience || '').toLowerCase().includes('college')));
         return isPending && isIntern;
       });
       setPendingApplications(pending);

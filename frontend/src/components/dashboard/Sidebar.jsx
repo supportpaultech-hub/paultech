@@ -42,11 +42,15 @@ const Sidebar = ({ role = 'admin', isCollapsed = false, isMobileOpen = false, se
           const allApps = appsRes.data || [];
 
           const internApps = allApps.filter(a => {
+            if (a.applicationType) return a.applicationType === 'Internship';
             const titleLower = (a.jobTitle || '').toLowerCase();
             const expLower = (a.experience || '').toLowerCase();
             return titleLower.includes('intern') || expLower.includes('student') || expLower.includes('college') || expLower.includes('batch');
           });
-          const jobApps = allApps.filter(a => !internApps.some(ia => ia._id === a._id));
+          const jobApps = allApps.filter(a => {
+            if (a.applicationType) return a.applicationType === 'Job';
+            return !internApps.some(ia => ia._id === a._id);
+          });
 
           // Pending applications needing admin evaluation
           const pendingInterns = internApps.filter(a => !a.status || a.status === 'Pending' || a.status === 'Pending Review');

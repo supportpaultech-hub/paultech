@@ -244,6 +244,7 @@ const Internships = () => {
       if (selectedInternship && selectedInternship._id) {
         formData.append('jobId', selectedInternship._id);
       }
+      formData.append('applicationType', 'Internship');
       formData.append('jobTitle', selectedInternship ? selectedInternship.title : 'General Industrial Internship');
       formData.append('candidateName', candidateName);
       formData.append('candidateEmail', candidateEmail);

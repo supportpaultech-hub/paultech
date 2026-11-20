@@ -177,12 +177,13 @@ exports.deleteJob = async (req, res) => {
   }
 };
 
-// 4. Candidate Applies for Job (Compulsory Resume Upload)
+// 4. Candidate Applies for Job or Internship (Compulsory Resume Upload)
 exports.applyForJob = async (req, res) => {
   try {
     const { 
       jobId, 
       jobTitle, 
+      applicationType,
       candidateName, 
       candidateEmail, 
       candidatePhone, 
@@ -209,6 +210,30 @@ exports.applyForJob = async (req, res) => {
       return res.status(400).json({ error: 'Resume upload is compulsory. Please attach your PDF/DOC resume.' });
     }
 
+    // Determine application type ('Job' vs 'Internship')
+    let appType = applicationType;
+    if (!appType && jobId) {
+      try {
+        const linkedJob = await Job.findById(jobId);
+        if (linkedJob && linkedJob.type) {
+          appType = linkedJob.type;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+    if (!appType) {
+      const titleLower = (jobTitle || '').toLowerCase();
+      const expLower = (experience || '').toLowerCase();
+      if (titleLower.includes('intern') || expLower.includes('student') || expLower.includes('batch')) {
+        appType = 'Internship';
+      } else {
+        appType = 'Job';
+      }
+    }
+
+    const isInternship = appType === 'Internship';
+
     // Default to local path as primary backup
     let resumePath = `/uploads/${req.file.filename}`;
 
@@ -222,33 +247,34 @@ exports.applyForJob = async (req, res) => {
 
     const newApplication = new JobApplication({
       jobId: jobId || null,
+      applicationType: isInternship ? 'Internship' : 'Job',
       jobTitle,
       candidateName: (candidateName || '').trim(),
       candidateEmail: (candidateEmail || '').trim().toLowerCase(),
       candidatePhone: (candidatePhone || '').trim(),
       mode: applicationMode,
-      domain: domain || 'MERN stack',
-      duration: duration ? parseInt(duration, 10) : 2,
+      domain: isInternship ? (domain || 'MERN stack') : (domain || ''),
+      duration: isInternship ? (duration ? parseInt(duration, 10) : 2) : 0,
       joining_date: joining_date ? new Date(joining_date) : new Date(),
       college: college || '',
       branch: branch || '',
       graduationYear: graduationYear || '',
-      experience: experience || 'Fresher',
+      experience: experience || (isInternship ? 'College Student' : 'Fresher'),
       coverNote: coverNote || '',
       resumeUrl: resumePath,
       localResumePath: req.file ? `/uploads/${req.file.filename}` : '',
-      registrationFee: registrationFee ? parseInt(registrationFee, 10) : 1000,
-      paymentStatus: paymentStatus || 'Completed',
-      paymentId: paymentId || '',
-      paymentMethod: paymentMethod || 'UPI / Online Gateway',
+      registrationFee: isInternship ? (registrationFee !== undefined ? parseInt(registrationFee, 10) : 1000) : 0,
+      paymentStatus: isInternship ? (paymentStatus || 'Completed') : (paymentStatus || 'Exempted'),
+      paymentId: isInternship ? (paymentId || '') : '',
+      paymentMethod: isInternship ? (paymentMethod || 'UPI / Online Gateway') : (paymentMethod || 'Direct Application'),
       status: 'Pending'
     });
 
     await newApplication.save();
 
-    // Send Payment Receipt email
+    // Send Payment Receipt email (only for internships with paid registration fee)
     try {
-      if (paymentStatus === 'Completed' || newApplication.paymentStatus === 'Completed') {
+      if (isInternship && (newApplication.paymentStatus === 'Completed') && newApplication.registrationFee > 0 && newApplication.paymentId) {
         sendPaymentReceiptEmail({
           candidateName: newApplication.candidateName,
           candidateEmail: newApplication.candidateEmail,
@@ -264,9 +290,8 @@ exports.applyForJob = async (req, res) => {
 
     // Log Activity for telemetry & audit trail
     try {
-      const isIntern = (jobTitle || '').toLowerCase().includes('intern') || (experience && experience.toLowerCase().includes('student'));
       await logActivity(
-        isIntern ? 'New Internship Application' : 'New Job Application',
+        isInternship ? 'New Internship Application' : 'New Job Application',
         `${candidateName} applied for ${jobTitle} (${candidateEmail})`,
         'user',
         candidateName
@@ -276,7 +301,7 @@ exports.applyForJob = async (req, res) => {
     }
 
     res.status(201).json({ 
-      message: 'Job application submitted successfully! Our HR team will review your resume and contact you soon.', 
+      message: isInternship ? 'Internship application submitted successfully!' : 'Job application submitted successfully! Our HR team will review your resume and contact you soon.', 
       application: newApplication 
     });
   } catch (err) {
@@ -288,7 +313,32 @@ exports.applyForJob = async (req, res) => {
 // 5. Get All Candidate Applications (Admin)
 exports.getApplications = async (req, res) => {
   try {
-    const applications = await JobApplication.find().sort({ appliedAt: -1 });
+    // Backfill legacy records missing applicationType
+    try {
+      await JobApplication.updateMany(
+        {
+          applicationType: { $exists: false },
+          $or: [
+            { jobTitle: { $regex: /intern/i } },
+            { experience: { $regex: /student|college|batch/i } }
+          ]
+        },
+        { $set: { applicationType: 'Internship' } }
+      );
+      await JobApplication.updateMany(
+        { applicationType: { $exists: false } },
+        { $set: { applicationType: 'Job', domain: '' } }
+      );
+    } catch (backfillErr) {
+      console.error('Backfill error (non-fatal):', backfillErr);
+    }
+
+    const filter = {};
+    if (req.query.type) {
+      filter.applicationType = req.query.type;
+    }
+
+    const applications = await JobApplication.find(filter).sort({ appliedAt: -1 });
     res.json(applications);
   } catch (err) {
     console.error('Error fetching job applications:', err);

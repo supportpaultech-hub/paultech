@@ -17,7 +17,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
         const res = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
         const pending = (res.data || []).filter(a => {
           const isPending = !a.status || a.status === 'Pending' || a.status === 'Pending Review';
-          const isIntern = (a.jobTitle || '').toLowerCase().includes('intern') || a.domain || (a.experience || '').toLowerCase().includes('student');
+          const isIntern = a.applicationType === 'Internship' || (!a.applicationType && ((a.jobTitle || '').toLowerCase().includes('intern') || (a.experience || '').toLowerCase().includes('student') || (a.experience || '').toLowerCase().includes('college')));
           return isPending && isIntern;
         }).length;
         setPendingAppsCount(pending);
