@@ -1859,11 +1859,19 @@ const Home = () => {
                       {/* Client Info */}
                       <div className="flex items-center gap-3 sm:gap-4 pt-4 border-t border-slate-200/60 relative z-10 mt-auto">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200 border-2 border-white shadow-md flex items-center justify-center overflow-hidden shrink-0">
-                          <span className="text-slate-500 font-bold text-base sm:text-lg">{testimonial.clientName?.charAt(0) || 'C'}</span>
+                          <span className="text-slate-500 font-bold text-base sm:text-lg">
+                            {(testimonial.clientName?.trim() || 'Client').charAt(0).toUpperCase()}
+                          </span>
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-bold text-slate-800 text-sm sm:text-base truncate">{testimonial.clientName}</h4>
-                          <p className="text-blue-600 text-xs sm:text-sm font-medium truncate">{testimonial.clientRole}</p>
+                          <h4 className="font-bold text-slate-800 text-sm sm:text-base truncate">
+                            {testimonial.clientName?.trim() || 'Valued Client'}
+                          </h4>
+                          {testimonial.clientRole?.trim() && (
+                            <p className="text-blue-600 text-xs sm:text-sm font-medium truncate">
+                              {testimonial.clientRole.trim()}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1903,11 +1911,19 @@ const Home = () => {
                       {/* Client Info */}
                       <div className="flex items-center gap-3 sm:gap-4 pt-4 border-t border-slate-200/60 relative z-10 mt-auto">
                         <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-200 border-2 border-white shadow-md flex items-center justify-center overflow-hidden shrink-0">
-                          <span className="text-slate-500 font-bold text-base sm:text-lg">{testimonial.clientName?.charAt(0) || 'C'}</span>
+                          <span className="text-slate-500 font-bold text-base sm:text-lg">
+                            {(testimonial.clientName?.trim() || 'Client').charAt(0).toUpperCase()}
+                          </span>
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-bold text-slate-800 text-sm sm:text-base truncate">{testimonial.clientName}</h4>
-                          <p className="text-blue-600 text-xs sm:text-sm font-medium truncate">{testimonial.clientRole}</p>
+                          <h4 className="font-bold text-slate-800 text-sm sm:text-base truncate">
+                            {testimonial.clientName?.trim() || 'Valued Client'}
+                          </h4>
+                          {testimonial.clientRole?.trim() && (
+                            <p className="text-blue-600 text-xs sm:text-sm font-medium truncate">
+                              {testimonial.clientRole.trim()}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
