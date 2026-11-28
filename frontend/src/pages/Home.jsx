@@ -715,6 +715,16 @@ const Home = () => {
       img: "/suncraft-logo.jpg",
       imgClass: "h-9 sm:h-11 md:h-12 max-w-[75%]"
     },
+    { 
+      name: "Paul Infotech Solutions", 
+      img: "/paul-infotech-logo.jpg",
+      imgClass: "h-9 sm:h-11 md:h-12 max-w-[80%]"
+    },
+    { 
+      name: "JharRojgar", 
+      img: "/jharrojgar-logo.png",
+      imgClass: "h-9 sm:h-11 md:h-12 max-w-[80%]"
+    },
   ];
 
   return (
