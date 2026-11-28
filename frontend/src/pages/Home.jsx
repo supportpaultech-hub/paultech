@@ -1309,7 +1309,7 @@ const Home = () => {
       </section>
 
       {/* 3. Trusted By / Client Logos - Infinite Smooth Marquee */}
-      <section className="bg-slate-50 py-8 sm:py-12 border-y border-slate-200/90 relative overflow-hidden">
+      <section className="bg-[#EAEFF5] py-8 sm:py-12 border-y border-slate-200/90 relative overflow-hidden">
         <style dangerouslySetInnerHTML={{
           __html: `
           @keyframes clientMarqueeScroll {
@@ -1325,8 +1325,8 @@ const Home = () => {
         `}} />
 
         {/* Ambient Left & Right Gradient Blur Overlays */}
-        <div className="absolute inset-y-0 left-0 w-12 sm:w-28 md:w-44 bg-gradient-to-r from-slate-50 via-slate-50/90 to-transparent z-20 pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-12 sm:w-28 md:w-44 bg-gradient-to-l from-slate-50 via-slate-50/90 to-transparent z-20 pointer-events-none" />
+        <div className="absolute inset-y-0 left-0 w-12 sm:w-28 md:w-44 bg-gradient-to-r from-[#EAEFF5] via-[#EAEFF5]/90 to-transparent z-20 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-12 sm:w-28 md:w-44 bg-gradient-to-l from-[#EAEFF5] via-[#EAEFF5]/90 to-transparent z-20 pointer-events-none" />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6 sm:mb-8 text-center">
           <p className="text-sm sm:text-base md:text-lg font-bold text-slate-700 tracking-wider uppercase">
@@ -1383,7 +1383,7 @@ const Home = () => {
       </section>
 
       {/* 4. Services Section */}
-      <section className="bg-slate-50 py-6 sm:py-12 md:py-18">
+      <section className="bg-[#EAEFF5] py-6 sm:py-12 md:py-18">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-4 sm:mb-8">
             <h4 className="text-slate-400 font-semibold tracking-widest text-[10px] sm:text-xs md:text-sm uppercase mb-1">SERVICE <span className="inline-block w-8 sm:w-12 h-[2px] bg-orange-400 ml-2 align-middle"></span></h4>
@@ -1748,7 +1748,7 @@ const Home = () => {
       </section>
 
       {/* 6. MoU Partners with IT Leading Universities */}
-      <section className="py-8 sm:py-14 md:py-20 bg-slate-50 relative overflow-hidden">
+      <section className="py-8 sm:py-14 md:py-20 bg-[#EAEFF5] relative overflow-hidden">
         {/* Background Decorative Elements */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-400/5 rounded-full blur-[80px] pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-600/5 rounded-full blur-[100px] pointer-events-none"></div>

@@ -17,7 +17,7 @@ const Clients = () => {
   ];
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-[#EAEFF5] min-h-screen">
       {/* Clients Hero Header */}
       <section className="bg-slate-900 py-6 sm:py-8 md:py-10 px-4 sm:px-6 text-center text-white border-b border-slate-800 relative overflow-hidden">
         {/* Glow ambient effects: Matching Brand Light */}

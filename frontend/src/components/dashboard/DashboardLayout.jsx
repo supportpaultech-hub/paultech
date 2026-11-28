@@ -92,7 +92,7 @@ const DashboardLayout = ({ role = 'admin' }) => {
   }
 
   return (
-    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden">
+    <div className="flex h-screen bg-[#EAEFF5] overflow-hidden">
       {/* Sidebar */}
       <Sidebar 
         role={role} 
@@ -111,7 +111,7 @@ const DashboardLayout = ({ role = 'admin' }) => {
         />
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8 bg-[#EAEFF5]">
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

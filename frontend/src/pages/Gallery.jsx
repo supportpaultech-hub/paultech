@@ -71,7 +71,7 @@ const Gallery = () => {
   };
 
   return (
-    <div className="bg-white min-h-screen text-slate-900">
+    <div className="bg-[#EAEFF5] min-h-screen text-slate-900">
       {/* 1. Hero Banner */}
       <section className="bg-slate-900 py-6 sm:py-8 md:py-10 px-4 sm:px-6 text-center text-white border-b border-slate-800 relative overflow-hidden">
         {/* Glow ambient effects: Matching Brand Light */}

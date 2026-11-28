@@ -201,7 +201,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+    <div className="min-h-screen bg-[#EAEFF5] font-sans text-slate-800">
       
       {/* 1. Hero Section */}
       <section className="bg-slate-900 py-6 sm:py-8 md:py-10 px-4 sm:px-6 text-center text-white border-b border-slate-800 relative overflow-hidden">
