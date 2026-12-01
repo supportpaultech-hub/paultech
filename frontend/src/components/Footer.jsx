@@ -304,17 +304,17 @@ const Footer = () => {
             <FiEye className="text-orange-500 animate-pulse" />
             <span className="text-slate-400">Total Site Visitors:</span>
             <span className="font-mono font-bold text-white bg-orange-500/20 text-orange-400 px-2.5 py-0.5 rounded-md border border-orange-500/30">
-              {visitorCount ? visitorCount.toLocaleString() : '77,000'}
+              {visitorCount ? visitorCount.toLocaleString() : '147,800'}
             </span>
           </div>
 
           {/* Quick Legal & Portal Links */}
           <div className="flex flex-wrap justify-center gap-4 sm:gap-5 text-xs">
             <Link 
-              to="/login" 
+              to="/admin" 
               className="text-orange-400 hover:text-orange-300 font-semibold px-2.5 py-1 rounded-md bg-orange-500/10 border border-orange-500/25 transition-colors"
             >
-              Employee Portal
+              PaulTech ERP
             </Link>
             <Link 
               to="/contact" 

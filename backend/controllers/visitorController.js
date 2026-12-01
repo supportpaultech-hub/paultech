@@ -1,6 +1,6 @@
 const Visitor = require('../models/Visitor');
 
-const BASE_VISITOR_COUNT = 77000;
+const BASE_VISITOR_COUNT = 147800;
 
 // Get and increment visitor count
 exports.incrementVisitorCount = async (req, res) => {
