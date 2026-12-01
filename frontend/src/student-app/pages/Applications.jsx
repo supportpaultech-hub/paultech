@@ -437,7 +437,7 @@ export default function Applications({ user }) {
                         {/* Resume Link Button */}
                         {app.resumeUrl && (
                           <a
-                            href={formatResumeUrl(app.resumeUrl)}
+                            href={app._id ? `${API_BASE_URL}/api/jobs/applications/${app._id}/resume` : formatResumeUrl(app.resumeUrl)}
                             target="_blank"
                             rel="noreferrer"
                             className="icon-action-btn"
@@ -567,7 +567,7 @@ export default function Applications({ user }) {
 
                       {app.resumeUrl && (
                         <a
-                          href={formatResumeUrl(app.resumeUrl)}
+                          href={app._id ? `${API_BASE_URL}/api/jobs/applications/${app._id}/resume` : formatResumeUrl(app.resumeUrl)}
                           target="_blank"
                           rel="noreferrer"
                           className="icon-action-btn"
@@ -752,7 +752,7 @@ export default function Applications({ user }) {
               {selectedApp.resumeUrl && (
                 <div>
                   <a
-                    href={formatResumeUrl(selectedApp.resumeUrl)}
+                    href={selectedApp._id ? `${API_BASE_URL}/api/jobs/applications/${selectedApp._id}/resume` : formatResumeUrl(selectedApp.resumeUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-secondary"

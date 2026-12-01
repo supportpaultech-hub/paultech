@@ -1,82 +1,16 @@
 const Job = require('../models/Job');
 const JobApplication = require('../models/JobApplication');
 const Student = require('../models/Student');
+const ResumeFile = require('../models/ResumeFile');
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
-const http = require('http');
-const cloudinary = require('../config/cloudinary');
 const { logActivity } = require('./activityController');
 const { sendPaymentReceiptEmail } = require('../utils/mailer');
-
-// Helper to stream remote file to response (follows redirects, sets inline PDF headers)
-const streamRemoteFile = (targetUrl, res, filename = 'resume.pdf', maxRedirects = 4) => {
-  if (maxRedirects <= 0) {
-    return res.redirect(targetUrl);
-  }
-
-  try {
-    const client = targetUrl.startsWith('https:') ? https : http;
-    const request = client.get(targetUrl, (remoteRes) => {
-      // Follow HTTP redirects (301, 302, 307, 308)
-      if (remoteRes.statusCode >= 300 && remoteRes.statusCode < 400 && remoteRes.headers.location) {
-        let redirectUrl = remoteRes.headers.location;
-        if (!redirectUrl.startsWith('http')) {
-          const parsed = new URL(targetUrl);
-          redirectUrl = new URL(redirectUrl, parsed.origin).href;
-        }
-        return streamRemoteFile(redirectUrl, res, filename, maxRedirects - 1);
-      }
-
-      if (remoteRes.statusCode === 200) {
-        const contentType = remoteRes.headers['content-type'] || 'application/pdf';
-        res.setHeader('Content-Type', contentType);
-        res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
-        return remoteRes.pipe(res);
-      }
-
-      // If remote returned an error status, fallback to redirect
-      console.warn(`Remote server returned status ${remoteRes.statusCode} for resume, redirecting`);
-      return res.redirect(targetUrl);
-    });
-
-    request.on('error', (err) => {
-      console.error('Error in resume streaming proxy:', err);
-      if (!res.headersSent) {
-        return res.redirect(targetUrl);
-      }
-    });
-
-    request.setTimeout(15000, () => {
-      request.destroy();
-      if (!res.headersSent) {
-        return res.redirect(targetUrl);
-      }
-    });
-  } catch (err) {
-    console.error('Exception in streamRemoteFile:', err);
-    if (!res.headersSent) {
-      return res.redirect(targetUrl);
-    }
-  }
-};
-
-// Helper to upload resume to Cloudinary
-const uploadResumeToCloudinary = async (filePath) => {
-  try {
-    const isPdf = (filePath || '').toLowerCase().endsWith('.pdf');
-    const result = await cloudinary.uploader.upload(filePath, {
-      folder: 'paultech_resumes',
-      resource_type: isPdf ? 'image' : 'raw',
-      access_mode: 'public',
-      type: 'upload'
-    });
-    return result.secure_url;
-  } catch (err) {
-    console.error('Cloudinary resume upload error:', err);
-    return null;
-  }
-};
+const {
+  uploadResumeToCloudinary,
+  saveResumeBufferToMongo,
+  serveResumeStream
+} = require('../utils/resumeHelper');
 
 // 1. Get all jobs & internships
 exports.getJobs = async (req, res) => {
@@ -274,6 +208,12 @@ exports.applyForJob = async (req, res) => {
 
     await newApplication.save();
 
+    // Persist resume binary permanently in MongoDB (survives container restarts & avoids Cloudinary ACL issues)
+    await saveResumeBufferToMongo({
+      file: req.file,
+      applicationId: newApplication._id
+    });
+
     // Send Payment Receipt email (only for internships with paid registration fee)
     try {
       if (isInternship && (newApplication.paymentStatus === 'Completed') && newApplication.registrationFee > 0 && newApplication.paymentId) {
@@ -356,79 +296,14 @@ exports.getResume = async (req, res) => {
       return res.status(404).send('Resume file not found');
     }
 
-    const resumeUrl = application.resumeUrl;
-    const safeName = (application.candidateName || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const safeFilename = `${safeName}_Resume.pdf`;
-
-    // A. Check explicit localResumePath if stored
-    if (application.localResumePath) {
-      const explicitLocal = path.join(__dirname, '..', application.localResumePath);
-      if (fs.existsSync(explicitLocal)) {
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `inline; filename="${safeFilename}"`);
-        return res.sendFile(explicitLocal);
-      }
-    }
-
-    // B. If saved directly as local /uploads/ URL
-    if (resumeUrl.startsWith('/uploads/')) {
-      const localPath = path.join(__dirname, '..', resumeUrl);
-      if (fs.existsSync(localPath)) {
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `inline; filename="${safeFilename}"`);
-        return res.sendFile(localPath);
-      }
-    }
-
-    // C. Check uploads directory for matching file or basename
-    const uploadsDir = path.join(__dirname, '../uploads');
-    if (fs.existsSync(uploadsDir)) {
-      try {
-        const basename = path.basename(resumeUrl);
-        const candidateLocal = path.join(uploadsDir, basename);
-        if (fs.existsSync(candidateLocal)) {
-          res.setHeader('Content-Type', 'application/pdf');
-          res.setHeader('Content-Disposition', `inline; filename="${safeFilename}"`);
-          return res.sendFile(candidateLocal);
-        }
-      } catch (checkErr) {
-        // Proceed to remote retrieval
-      }
-    }
-
-    // D. If saved as Cloudinary or remote URL
-    if (resumeUrl.startsWith('http')) {
-      // 1. Raw PDF Upload (Subject to Cloudinary ACL 401 on restricted accounts)
-      if (resumeUrl.includes('/raw/upload/')) {
-        const rawMatch = resumeUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+)$/);
-        if (rawMatch && rawMatch[1]) {
-          const publicId = decodeURIComponent(rawMatch[1]);
-          try {
-            // Generate authorized signed download URL using API Secret
-            const signedDownloadUrl = cloudinary.utils.private_download_url(publicId, '', {
-              resource_type: 'raw',
-              type: 'upload',
-              expires_at: Math.floor(Date.now() / 1000) + 3600 // 1 hour validity
-            });
-
-            return streamRemoteFile(signedDownloadUrl, res, safeFilename);
-          } catch (signErr) {
-            console.error('Error generating signed download URL for raw resume:', signErr);
-          }
-        }
-      }
-
-      // 2. Image Upload PDF
-      if (resumeUrl.includes('/image/upload/')) {
-        let targetUrl = resumeUrl.replace('/fl_attachment/', '/');
-        return streamRemoteFile(targetUrl, res, safeFilename);
-      }
-
-      // 3. Fallback for any other remote URL
-      return streamRemoteFile(resumeUrl, res, safeFilename);
-    }
-
-    res.status(404).send('Resume asset unavailable');
+    return await serveResumeStream({
+      res,
+      candidateName: application.candidateName,
+      resumeUrl: application.resumeUrl,
+      localResumePath: application.localResumePath,
+      applicationId: application._id,
+      studentId: application.studentId
+    });
   } catch (err) {
     console.error('Error serving candidate resume:', err);
     res.status(500).send('Failed to serve candidate resume');
@@ -470,6 +345,7 @@ exports.deleteApplication = async (req, res) => {
       }
     }
 
+    await ResumeFile.deleteMany({ applicationId: application._id });
     await JobApplication.findByIdAndDelete(req.params.id);
     res.json({ message: 'Application deleted successfully' });
   } catch (err) {

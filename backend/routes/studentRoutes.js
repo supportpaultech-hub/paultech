@@ -30,6 +30,7 @@ const upload = multer({
 });
 
 router.get('/', authenticateToken, studentController.getAllStudents);
+router.get('/:id/resume', studentController.getStudentResume);
 router.get('/:id/offer-letter', authenticateToken, studentController.downloadOfferLetter);
 router.post('/', authenticateToken, upload.single('resume'), studentController.addStudent);
 router.put('/:id', authenticateToken, upload.single('resume'), studentController.updateStudent);

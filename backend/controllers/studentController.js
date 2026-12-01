@@ -1,22 +1,10 @@
 const Student = require('../models/Student');
-const cloudinary = require('../config/cloudinary');
-
-// Helper to upload resume to Cloudinary
-const uploadResumeToCloudinary = async (filePath) => {
-  try {
-    const isPdf = (filePath || '').toLowerCase().endsWith('.pdf');
-    const result = await cloudinary.uploader.upload(filePath, {
-      folder: 'paultech_resumes',
-      resource_type: isPdf ? 'image' : 'raw',
-      access_mode: 'public',
-      type: 'upload'
-    });
-    return result.secure_url;
-  } catch (err) {
-    console.error('Cloudinary resume upload error:', err);
-    return null;
-  }
-};
+const ResumeFile = require('../models/ResumeFile');
+const {
+  uploadResumeToCloudinary,
+  saveResumeBufferToMongo,
+  serveResumeStream
+} = require('../utils/resumeHelper');
 
 // Get all students (Admin & Developer)
 const getAllStudents = async (req, res) => {
@@ -94,6 +82,12 @@ const addStudent = async (req, res) => {
     studentData.certificate.issueDate = studentData.certificate.issueDate || new Date();
 
     const student = await Student.create(studentData);
+    if (req.file) {
+      await saveResumeBufferToMongo({
+        file: req.file,
+        studentId: student._id
+      });
+    }
     
     // Sync into Certificate collection for public verification portal search
     try {
@@ -153,6 +147,12 @@ const updateStudent = async (req, res) => {
     const student = await Student.findByIdAndUpdate(req.params.id, updateData, { returnDocument: 'after' });
     if (!student) {
       return res.status(404).json({ error: 'Student not found' });
+    }
+    if (req.file) {
+      await saveResumeBufferToMongo({
+        file: req.file,
+        studentId: student._id
+      });
     }
     res.json(student);
   } catch (err) {
@@ -215,6 +215,7 @@ const deleteStudent = async (req, res) => {
     if (!student) {
       return res.status(404).json({ error: 'Student not found' });
     }
+    await ResumeFile.deleteMany({ studentId: student._id });
     res.json({ message: 'Student deleted' });
   } catch (err) {
     console.error(err);
@@ -246,11 +247,34 @@ const downloadOfferLetter = async (req, res) => {
   }
 };
 
+// Serve Student Resume securely (MongoDB -> Local Disk -> Signed Cloudinary)
+const getStudentResume = async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student || !student.resumeUrl) {
+      return res.status(404).send('Resume file not found');
+    }
+
+    return await serveResumeStream({
+      res,
+      candidateName: student.name,
+      resumeUrl: student.resumeUrl,
+      localResumePath: student.resumeUrl.startsWith('/uploads/') ? student.resumeUrl : '',
+      applicationId: student.applicationId,
+      studentId: student._id
+    });
+  } catch (err) {
+    console.error('Error serving student resume:', err);
+    res.status(500).send('Failed to serve student resume');
+  }
+};
+
 module.exports = {
   getAllStudents,
   addStudent,
   updateStudent,
   updateCertificate,
   deleteStudent,
-  downloadOfferLetter
+  downloadOfferLetter,
+  getStudentResume
 };

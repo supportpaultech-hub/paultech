@@ -359,7 +359,7 @@ const ManageInternships = () => {
               {selectedApp.resumeUrl && (
                 <div>
                   <a
-                    href={formatResumeUrl(selectedApp.resumeUrl)}
+                    href={selectedApp._id ? `${API_BASE_URL}/api/jobs/applications/${selectedApp._id}/resume` : formatResumeUrl(selectedApp.resumeUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition-all shadow-md shadow-orange-500/20"

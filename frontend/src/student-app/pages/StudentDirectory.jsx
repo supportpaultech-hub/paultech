@@ -477,7 +477,7 @@ export default function StudentDirectory({ user }) {
                     {/* View Resume Button (if uploaded) */}
                     {student.resumeUrl && (
                       <a
-                        href={formatResumeUrl(student.resumeUrl)}
+                        href={student._id ? `${API_BASE_URL}/api/students/${student._id}/resume` : formatResumeUrl(student.resumeUrl)}
                         target="_blank"
                         rel="noreferrer"
                         className="btn btn-secondary"
@@ -595,7 +595,7 @@ export default function StudentDirectory({ user }) {
                 <div style={{ display: 'flex', gap: '0.4rem', paddingTop: '0.55rem', borderTop: '1px solid var(--border-color)', alignItems: 'center' }}>
                   {student.resumeUrl && (
                     <a
-                      href={formatResumeUrl(student.resumeUrl)}
+                      href={student._id ? `${API_BASE_URL}/api/students/${student._id}/resume` : formatResumeUrl(student.resumeUrl)}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-secondary"
@@ -915,7 +915,7 @@ export default function StudentDirectory({ user }) {
                             Existing Resume Attached
                           </div>
                           <a 
-                            href={formatResumeUrl(formResumeUrl)}
+                            href={editingStudent?._id ? `${API_BASE_URL}/api/students/${editingStudent._id}/resume` : formatResumeUrl(formResumeUrl)}
                             target="_blank"
                             rel="noreferrer"
                             style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', textDecoration: 'underline' }}
