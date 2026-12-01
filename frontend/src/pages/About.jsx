@@ -148,7 +148,7 @@ const About = () => {
               <div className="grid grid-cols-3 gap-2 pt-3 sm:pt-4 border-t border-slate-700/60 text-center">
                 <div className="bg-slate-900/60 p-2 sm:p-2.5 rounded-lg sm:rounded-xl border border-slate-700/40">
                   <div className="text-orange-400 text-[11px] sm:text-xs font-bold">Expertise</div>
-                  <div className="text-slate-400 text-[10px] sm:text-[11px] mt-0.5 truncate">SAP & Enterprise</div>
+                  <div className="text-slate-400 text-[10px] sm:text-[11px] mt-0.5 truncate">SAP/Banking/IT</div>
                 </div>
                 <div className="bg-slate-900/60 p-2 sm:p-2.5 rounded-lg sm:rounded-xl border border-slate-700/40">
                   <div className="text-slate-200 text-[11px] sm:text-xs font-bold">Ventures</div>
@@ -161,7 +161,7 @@ const About = () => {
               </div>
             </div>
 
-            {/* Box 2: Right - Dr. Surojit Paul */}
+            {/* Box 2: Right - Dr. Surjit Paul */}
             <div className="bg-slate-800/85 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 border border-slate-700/60 shadow-xl flex flex-col justify-between hover:border-slate-600 transition-all duration-300">
               <div>
                 {/* Header: Photo + Name/Role side-by-side */}
@@ -169,7 +169,7 @@ const About = () => {
                   <div className="w-24 sm:w-36 md:w-44 aspect-[3/4] shrink-0 rounded-xl sm:rounded-2xl overflow-hidden border border-slate-700/80 shadow-md bg-slate-900">
                     <img 
                       src="/images/team/surojit-paul.jpg" 
-                      alt="Dr. Surojit Paul - Co-Founder" 
+                      alt="Dr. Surjit Paul - Co-Founder" 
                       className="w-full h-full object-cover object-top"
                       onError={(e) => {
                         e.target.onerror = null;
@@ -180,7 +180,7 @@ const About = () => {
 
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg sm:text-xl font-bold text-white tracking-wide">
-                      Dr. Surojit Paul
+                      Dr. Surjit Paul
                     </h3>
                     <p className="text-cyan-400 text-xs sm:text-sm font-semibold mt-0.5">
                       Co-Founder
