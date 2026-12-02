@@ -90,6 +90,11 @@ const AdminSettings = () => {
     e.preventDefault();
     setPassMessage({ type: '', text: '' });
 
+    if (!passwordData.currentPassword) {
+      setPassMessage({ type: 'error', text: 'Please enter your current admin password.' });
+      return;
+    }
+
     if (!passwordData.newPassword || passwordData.newPassword.length < 4) {
       setPassMessage({ type: 'error', text: 'New password must be at least 4 characters long.' });
       return;
@@ -102,14 +107,26 @@ const AdminSettings = () => {
 
     try {
       setUpdatingPassword(true);
-      const res = await axios.put(`${API_BASE_URL}/api/auth/admin/password`, {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      });
+      let loggedInUsername = '';
+      try {
+        const storedUser = JSON.parse(sessionStorage.getItem('user') || 'null');
+        loggedInUsername = storedUser?.username || storedUser?.email || '';
+      } catch (parseErr) {}
+
+      const adminToken = sessionStorage.getItem('adminToken');
+      const res = await axios.put(
+        `${API_BASE_URL}/api/auth/admin/password`,
+        {
+          username: loggedInUsername,
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        },
+        adminToken ? { headers: { Authorization: `Bearer ${adminToken}` } } : undefined
+      );
 
       setPassMessage({ type: 'success', text: res.data.message || 'Admin password changed successfully!' });
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setTimeout(() => setPassMessage({ type: '', text: '' }), 4000);
+      setTimeout(() => setPassMessage({ type: '', text: '' }), 5000);
     } catch (err) {
       console.error('Password Change Error:', err);
       setPassMessage({ type: 'error', text: err.response?.data?.error || 'Failed to change password.' });

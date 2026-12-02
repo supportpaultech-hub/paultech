@@ -16,19 +16,18 @@ const AdminLogin = ({ onLoginSuccess }) => {
     setError('');
 
     try {
+      const cleanEmail = formData.email.trim().toLowerCase();
       const res = await axios.post(`${API_BASE_URL}/api/auth/login`, {
-        username: formData.email,
+        username: cleanEmail,
         password: formData.password,
         requiredRole: 'ADMIN'
       });
 
-      if (res.data.role === 'ADMIN' || formData.email.trim().toLowerCase() === 'admin@gmail.com') {
+      if (res.data.role === 'ADMIN') {
         // Save exclusively in sessionStorage so tab closure requires login again
         sessionStorage.setItem('adminToken', res.data.token || 'admin-session-active');
         sessionStorage.setItem('adminAuthenticated', 'true');
-        if (res.data.user) {
-          sessionStorage.setItem('user', JSON.stringify(res.data.user));
-        }
+        sessionStorage.setItem('user', JSON.stringify(res.data.user || { username: cleanEmail, role: 'ADMIN' }));
         setIsLoading(false);
         if (onLoginSuccess) {
           onLoginSuccess();
@@ -40,24 +39,11 @@ const AdminLogin = ({ onLoginSuccess }) => {
       setIsLoading(false);
       setError('Access denied. Admin privileges required.');
     } catch (err) {
-      // Fallback local credentials check if backend auth fails or is offline
-      if (formData.email.trim().toLowerCase() === 'admin@gmail.com' && formData.password === 'admin@123') {
-        sessionStorage.setItem('adminToken', 'admin-session-active');
-        sessionStorage.setItem('adminAuthenticated', 'true');
-        sessionStorage.setItem('user', JSON.stringify({
-          username: 'admin@gmail.com',
-          role: 'ADMIN',
-          name: 'Mrs. Daljeet Paul'
-        }));
-        setIsLoading(false);
-        if (onLoginSuccess) {
-          onLoginSuccess();
-        } else {
-          navigate('/admin/dashboard');
-        }
-      } else {
-        setIsLoading(false);
+      setIsLoading(false);
+      if (err.response) {
         setError(err.response?.data?.error || 'Invalid admin credentials.');
+      } else {
+        setError('Unable to reach authentication server. Please try again.');
       }
     }
   };

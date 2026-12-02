@@ -3,10 +3,15 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { logActivity } = require('./activityController');
 
+const escapeRegex = (str = '') => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const login = async (req, res) => {
   const { username, password, requiredRole } = req.body;
   try {
-    const user = await User.findOne({ username });
+    const cleanUsername = (username || '').trim();
+    const user = await User.findOne({
+      username: new RegExp(`^${escapeRegex(cleanUsername)}$`, 'i')
+    });
     if (!user) {
       return res.status(400).json({ error: 'User not found' });
     }
@@ -199,35 +204,74 @@ const changePassword = async (req, res) => {
 
 const changeAdminPassword = async (req, res) => {
   try {
-    const { currentPassword, newPassword } = req.body;
+    const { currentPassword, newPassword, username } = req.body;
+
+    if (!currentPassword) {
+      return res.status(400).json({ error: 'Current password is required.' });
+    }
 
     if (!newPassword || newPassword.length < 4) {
       return res.status(400).json({ error: 'New password must be at least 4 characters.' });
     }
 
-    let admin = await User.findOne({ role: 'ADMIN' });
-    if (!admin) {
-      admin = await User.findOne({ username: 'admin' });
+    let targetAdmin = null;
+    const requestedUsername = (username || '').trim();
+
+    if (requestedUsername) {
+      targetAdmin = await User.findOne({
+        role: 'ADMIN',
+        username: new RegExp(`^${escapeRegex(requestedUsername)}$`, 'i')
+      });
     }
 
-    if (!admin) {
-      return res.status(404).json({ error: 'Admin account not found.' });
-    }
+    // Fallback: match against existing ADMIN accounts (prioritizing admin@gmail.com)
+    if (!targetAdmin) {
+      const admins = await User.find({ role: 'ADMIN' });
+      if (!admins.length) {
+        const legacyAdmin = await User.findOne({ username: 'admin' });
+        if (legacyAdmin) admins.push(legacyAdmin);
+      }
 
-    if (currentPassword && admin.password_hash) {
-      const isMatch = await bcrypt.compare(currentPassword, admin.password_hash);
-      if (!isMatch) {
+      // Sort so admin@gmail.com is checked first
+      admins.sort((a, b) => {
+        if (a.username.toLowerCase() === 'admin@gmail.com') return -1;
+        if (b.username.toLowerCase() === 'admin@gmail.com') return 1;
+        return 0;
+      });
+
+      for (const candidate of admins) {
+        if (candidate.password_hash && (await bcrypt.compare(currentPassword, candidate.password_hash))) {
+          targetAdmin = candidate;
+          break;
+        }
+      }
+
+      if (!targetAdmin && admins.length > 0) {
         return res.status(400).json({ error: 'Current password is incorrect.' });
       }
     }
 
-    const password_hash = await bcrypt.hash(newPassword, 10);
-    admin.password_hash = password_hash;
-    admin.plainPassword = newPassword;
-    await admin.save();
+    if (!targetAdmin) {
+      return res.status(404).json({ error: 'Admin account not found.' });
+    }
 
-    await logActivity('Admin Password Changed', 'Admin updated password from Security Settings', 'security', admin.username);
-    res.json({ message: 'Admin password updated successfully!' });
+    const isMatch = targetAdmin.password_hash
+      ? await bcrypt.compare(currentPassword, targetAdmin.password_hash)
+      : false;
+    if (!isMatch) {
+      return res.status(400).json({ error: 'Current password is incorrect.' });
+    }
+
+    const password_hash = await bcrypt.hash(newPassword, 10);
+    targetAdmin.password_hash = password_hash;
+    targetAdmin.plainPassword = undefined;
+    await targetAdmin.save();
+
+    await logActivity('Admin Password Changed', `Admin (${targetAdmin.username}) updated password from Security Settings`, 'security', targetAdmin.username);
+    res.json({
+      success: true,
+      message: 'Admin password updated successfully! Use your new password on your next login.'
+    });
   } catch (err) {
     console.error('Change Admin Password Error:', err);
     res.status(500).json({ error: err.message || 'Server error' });
