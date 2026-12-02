@@ -188,6 +188,18 @@ const Home = () => {
   const [testimonials, setTestimonials] = useState([]);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [isVideoReady, setIsVideoReady] = useState(false);
+
+  const shouldSaveData = typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.readyState >= 2) {
+      setIsVideoReady(true);
+    }
+    vid.play().catch(() => {});
+  }, []);
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [activeEventIndex, setActiveEventIndex] = useState(0);
 
@@ -734,14 +746,27 @@ const Home = () => {
       <section className="relative min-h-screen min-h-[100dvh] lg:min-h-[calc(100vh-70px)] flex items-center justify-center bg-slate-950 overflow-hidden border-b border-white/10">
 
           {/* Background Video Layer */}
-          <div className="absolute inset-0 z-0 overflow-hidden">
+          <div className="absolute inset-0 z-0 overflow-hidden bg-gradient-to-br from-slate-950 via-[#0d172a] to-slate-950">
             <video
               ref={videoRef}
               autoPlay
               loop
               muted={isMuted}
               playsInline
-              className="w-full h-full object-cover object-center transition-all duration-700 filter brightness-100 contrast-[1.05]"
+              preload={shouldSaveData ? 'metadata' : 'auto'}
+              disablePictureInPicture
+              disableRemotePlayback
+              onLoadedData={() => {
+                setIsVideoReady(true);
+                videoRef.current?.play().catch(() => {});
+              }}
+              onCanPlay={() => {
+                setIsVideoReady(true);
+                videoRef.current?.play().catch(() => {});
+              }}
+              className={`w-full h-full object-cover object-center transition-opacity duration-500 filter brightness-100 contrast-[1.05] ${
+                isVideoReady ? 'opacity-100' : 'opacity-0'
+              }`}
             >
               <source src="/videos/hero-video.mp4" type="video/mp4" />
             </video>

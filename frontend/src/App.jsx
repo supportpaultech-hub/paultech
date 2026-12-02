@@ -8,9 +8,9 @@ import EventPopupModal from './components/EventPopupModal';
 import DashboardLayout from './components/dashboard/DashboardLayout';
 import { PageSkeleton, DashboardSkeleton } from './components/SkeletonLoader';
 import ErrorBoundary from './components/ErrorBoundary';
+import Home from './pages/Home';
 
-// Public Pages (Lazy Loaded for Fast Initial Bundle & Quick Page Load)
-const Home = lazy(() => import('./pages/Home'));
+// Secondary Public Pages (Lazy Loaded for Fast Initial Bundle & Quick Page Load)
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const Portfolio = lazy(() => import('./pages/Portfolio'));
