@@ -195,11 +195,11 @@ const Careers = () => {
             </p>
           </div>
         ) : (
-          <div className="space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
             {fullTimeJobs.map((opening) => (
               <div
                 key={opening._id}
-                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 sm:gap-6 group hover:border-orange-500/30"
+                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-5 group hover:border-orange-500/30"
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-3">
@@ -212,11 +212,11 @@ const Careers = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-slate-900 group-hover:text-orange-500 transition-colors">
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-orange-500 transition-colors">
                     {opening.title}
                   </h3>
 
-                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
                     <span className="flex items-center gap-1.5">
                       <MapPin className="w-4 h-4 text-orange-500" />
                       {opening.location}
@@ -231,14 +231,14 @@ const Careers = () => {
                     </span>
                   </div>
 
-                  <p className="text-slate-600 text-sm leading-relaxed font-light pt-1">
+                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-light pt-1">
                     {opening.description}
                   </p>
 
                   {opening.requirements && opening.requirements.length > 0 && (
                     <div className="pt-2">
                       <p className="text-xs font-bold text-slate-700 mb-1.5">Requirements & Qualifications:</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
                         {opening.requirements.map((req, idx) => (
                           <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-600">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -250,10 +250,10 @@ const Careers = () => {
                   )}
                 </div>
 
-                <div className="w-full md:w-auto shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-slate-100">
+                <div className="w-full pt-4 border-t border-slate-100 mt-auto">
                   <button
                     onClick={() => handleOpenApplyModal(opening)}
-                    className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] text-sm whitespace-nowrap"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.01] active:scale-[0.98] text-sm whitespace-nowrap"
                   >
                     <span>Apply for Position</span>
                     <Send className="w-4 h-4" />
