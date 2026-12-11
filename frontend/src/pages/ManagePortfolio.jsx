@@ -6,6 +6,7 @@ import { compressImageHighQuality, optimizeCloudinaryUrl } from '../utils/imageO
 import { 
   FolderPlus, 
   Trash2, 
+  Pencil,
   ExternalLink, 
   Search, 
   Plus, 
@@ -17,6 +18,15 @@ import {
   Building2 
 } from 'lucide-react';
 
+const EMPTY_PROJECT_FORM = {
+  title: '',
+  description: '',
+  category: 'Web Development',
+  clientName: '',
+  techStack: '',
+  liveUrl: ''
+};
+
 const ManagePortfolio = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,15 +35,9 @@ const ManagePortfolio = () => {
   
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category: 'Web Development',
-    clientName: '',
-    techStack: '',
-    liveUrl: ''
-  });
+  const [formData, setFormData] = useState(EMPTY_PROJECT_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [compressionStats, setCompressionStats] = useState('');
@@ -79,6 +83,44 @@ const ManagePortfolio = () => {
     }
   };
 
+  const clearModalFields = () => {
+    setEditingProject(null);
+    setFormData(EMPTY_PROJECT_FORM);
+    setImageFile(null);
+    setImagePreview(null);
+    setCompressionStats('');
+  };
+
+  const resetModal = () => {
+    setIsModalOpen(false);
+    clearModalFields();
+  };
+
+  const handleOpenAddModal = () => {
+    clearModalFields();
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (project) => {
+    setEditingProject(project);
+    setFormData({
+      title: project.title || '',
+      description: project.description || '',
+      category: project.category || 'Web Development',
+      clientName: project.clientName || '',
+      techStack: Array.isArray(project.techStack) ? project.techStack.join(', ') : (project.techStack || ''),
+      liveUrl: project.liveUrl || ''
+    });
+    setImageFile(null);
+    setCompressionStats('');
+    setImagePreview(
+      project.img
+        ? optimizeCloudinaryUrl(project.img.startsWith('http') ? project.img : `${API_BASE_URL}${project.img}`)
+        : null
+    );
+    setIsModalOpen(true);
+  };
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!formData.title || !formData.description) {
@@ -103,27 +145,23 @@ const ManagePortfolio = () => {
         data.append('image', imageFile);
       }
 
-      await axios.post(`${API_BASE_URL}/api/projects`, data, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
+      if (editingProject) {
+        await axios.put(`${API_BASE_URL}/api/projects/${editingProject._id}`, data, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        alert('Portfolio project updated successfully!');
+      } else {
+        await axios.post(`${API_BASE_URL}/api/projects`, data, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        alert('Portfolio project added successfully!');
+      }
 
-      alert('Portfolio project added successfully!');
-      setIsModalOpen(false);
-      setFormData({
-        title: '',
-        description: '',
-        category: 'Web Development',
-        clientName: '',
-        techStack: '',
-        liveUrl: ''
-      });
-      setImageFile(null);
-      setImagePreview(null);
-      setCompressionStats('');
+      resetModal();
       fetchProjects();
     } catch (err) {
       console.error('Error saving project:', err);
-      alert('Failed to save project');
+      alert(editingProject ? 'Failed to update project' : 'Failed to save project');
     } finally {
       setUploading(false);
     }
@@ -163,7 +201,7 @@ const ManagePortfolio = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenAddModal}
           className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto text-xs sm:text-sm shrink-0"
         >
           <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -235,13 +273,22 @@ const ManagePortfolio = () => {
                 <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/20">
                   {project.category}
                 </div>
-                <button
-                  onClick={() => handleDelete(project._id)}
-                  className="absolute top-3 right-3 p-2 bg-red-500/90 text-white rounded-xl hover:bg-red-600 transition-colors shadow-lg"
-                  title="Delete Project"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleOpenEditModal(project)}
+                    className="p-2 bg-white/95 text-slate-700 rounded-xl hover:bg-orange-500 hover:text-white transition-colors shadow-lg"
+                    title="Edit Project"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(project._id)}
+                    className="p-2 bg-red-500/90 text-white rounded-xl hover:bg-red-600 transition-colors shadow-lg"
+                    title="Delete Project"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Content */}
@@ -300,7 +347,7 @@ const ManagePortfolio = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto relative">
             <button
-              onClick={() => setIsModalOpen(false)}
+              onClick={resetModal}
               className="absolute top-6 right-6 p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all"
             >
               <X className="w-5 h-5" />
@@ -309,10 +356,12 @@ const ManagePortfolio = () => {
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
                 <FolderPlus className="w-6 h-6 text-orange-500" />
-                Add Portfolio Project
+                {editingProject ? 'Edit Portfolio Project' : 'Add Portfolio Project'}
               </h2>
               <p className="text-slate-500 text-xs mt-1">
-                Fill in details to showcase this project on the public website portfolio.
+                {editingProject
+                  ? 'Update project details, live link, tech stack, or upload a new screenshot.'
+                  : 'Fill in details to showcase this project on the public website portfolio.'}
               </p>
             </div>
 
@@ -420,7 +469,7 @@ const ManagePortfolio = () => {
               <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={resetModal}
                   className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50"
                 >
                   Cancel
@@ -430,7 +479,9 @@ const ManagePortfolio = () => {
                   disabled={uploading}
                   className="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-lg shadow-orange-500/20 disabled:opacity-50"
                 >
-                  {uploading ? 'Publishing...' : 'Publish Project'}
+                  {uploading
+                    ? (editingProject ? 'Updating...' : 'Publishing...')
+                    : (editingProject ? 'Update Project' : 'Publish Project')}
                 </button>
               </div>
             </form>
