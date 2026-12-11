@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
+import { compressImageHighQuality, optimizeCloudinaryUrl } from '../utils/imageOptimizer';
 import { 
   FolderPlus, 
   Trash2, 
@@ -35,6 +36,7 @@ const ManagePortfolio = () => {
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [compressionStats, setCompressionStats] = useState('');
 
   const categories = ['All', 'Web Development', 'Mobile App', 'Enterprise ERP', 'Cloud Architecture', 'UI/UX Design'];
 
@@ -58,11 +60,22 @@ const ManagePortfolio = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
+      const { file: optimizedFile, originalSize, compressedSize, wasCompressed } = await compressImageHighQuality(file, {
+        maxWidth: 1600,
+        maxHeight: 1600,
+        quality: 0.9
+      });
+      setImageFile(optimizedFile);
+      setImagePreview(URL.createObjectURL(optimizedFile));
+      const formatKB = (b) => b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(2)} MB` : `${Math.round(b / 1024)} KB`;
+      if (wasCompressed) {
+        setCompressionStats(`Compressed (Crisp HD WebP): ${formatKB(originalSize)} → ${formatKB(compressedSize)}`);
+      } else {
+        setCompressionStats(`Size: ${formatKB(originalSize)} (Original preserved)`);
+      }
     }
   };
 
@@ -106,6 +119,7 @@ const ManagePortfolio = () => {
       });
       setImageFile(null);
       setImagePreview(null);
+      setCompressionStats('');
       fetchProjects();
     } catch (err) {
       console.error('Error saving project:', err);
@@ -213,8 +227,9 @@ const ManagePortfolio = () => {
               {/* Screenshot Image Container */}
               <div className="relative h-48 bg-slate-900 overflow-hidden">
                 <img
-                  src={project.img ? (project.img.startsWith('http') ? project.img : `${API_BASE_URL}${project.img}`) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80'}
+                  src={project.img ? optimizeCloudinaryUrl(project.img.startsWith('http') ? project.img : `${API_BASE_URL}${project.img}`) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80'}
                   alt={project.title}
+                  loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/20">
@@ -393,7 +408,12 @@ const ManagePortfolio = () => {
                   className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100"
                 />
                 {imagePreview && (
-                  <img src={imagePreview} alt="Preview" className="mt-3 h-28 w-full object-cover rounded-xl border border-slate-200" />
+                  <div className="mt-3 space-y-1.5">
+                    <img src={imagePreview} alt="Preview" className="h-28 w-full object-cover rounded-xl border border-slate-200" />
+                    {compressionStats && (
+                      <p className="text-[11px] font-semibold text-emerald-600">{compressionStats}</p>
+                    )}
+                  </div>
                 )}
               </div>
 

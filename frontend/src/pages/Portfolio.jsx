@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
+import { optimizeCloudinaryUrl } from '../utils/imageOptimizer';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
 import { FiExternalLink } from 'react-icons/fi';
 import { Layers, Search, Code, Lock } from 'lucide-react';
@@ -107,7 +108,7 @@ const Portfolio = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto justify-items-center">
             {filteredProjects.map((project) => {
               const projectImgUrl = project.img 
-                ? (project.img.startsWith('http') ? project.img : `${API_BASE_URL}${project.img}`) 
+                ? optimizeCloudinaryUrl(project.img.startsWith('http') ? project.img : `${API_BASE_URL}${project.img}`)
                 : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80';
 
               const cleanDomain = project.liveUrl 

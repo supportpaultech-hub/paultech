@@ -3,10 +3,18 @@ const fs = require('fs');
 const path = require('path');
 const cloudinary = require('../config/cloudinary');
 
-// Helper to upload project image to Cloudinary
+// Helper to upload project image to Cloudinary with visually lossless WebP compression
 const uploadToCloudinary = async (filePath, folder = 'paultech_portfolio') => {
   try {
-    const result = await cloudinary.uploader.upload(filePath, { folder });
+    const result = await cloudinary.uploader.upload(filePath, {
+      folder,
+      resource_type: 'image',
+      format: 'webp',
+      transformation: [
+        { width: 1600, crop: 'limit' },
+        { quality: 'auto:best' }
+      ]
+    });
     // Remove local file after successful upload to Cloudinary
     if (fs.existsSync(filePath)) {
       try { fs.unlinkSync(filePath); } catch (e) {}
