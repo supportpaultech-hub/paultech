@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
 import { optimizeCloudinaryUrl } from '../utils/imageOptimizer';
+import { dedupedGet } from '../utils/apiCache';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
 import { FiExternalLink } from 'react-icons/fi';
 import { Layers, Search, Code, Lock } from 'lucide-react';
@@ -18,7 +19,7 @@ const Portfolio = () => {
     const fetchProjects = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`${API_BASE_URL}/api/projects`);
+        const res = await dedupedGet(`${API_BASE_URL}/api/projects`, { ttlMs: 30000 });
         setProjects(res.data || []);
       } catch (err) {
         console.error('Error fetching portfolio projects:', err);

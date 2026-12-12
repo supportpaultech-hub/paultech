@@ -25,4 +25,8 @@ certificateSchema.set('toJSON', {
   }
 });
 
+certificateSchema.index({ email: 1 });
+certificateSchema.index({ phone: 1 });
+certificateSchema.index({ created_at: -1 });
+
 module.exports = mongoose.model('Certificate', certificateSchema);

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { FiPlus, FiTrash2, FiEdit2, FiStar, FiMessageSquare, FiX, FiCheck } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 
 const ManageTestimonials = () => {
   const [testimonials, setTestimonials] = useState([]);
@@ -74,6 +75,7 @@ const ManageTestimonials = () => {
       } else {
         await axios.post(`${API_BASE_URL}/api/testimonials`, formData);
       }
+      invalidateApiCache('/api/testimonials');
       handleCloseModal();
       fetchTestimonials();
     } catch (err) {
@@ -88,6 +90,7 @@ const ManageTestimonials = () => {
     if (!window.confirm("Are you sure you want to delete this testimonial?")) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/testimonials/${id}`);
+      invalidateApiCache('/api/testimonials');
       fetchTestimonials();
     } catch (err) {
       alert("Failed to delete testimonial");

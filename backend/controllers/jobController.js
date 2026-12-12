@@ -11,11 +11,14 @@ const {
   saveResumeBufferToMongo,
   serveResumeStream
 } = require('../utils/resumeHelper');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
+
+let legacyApplicationTypeBackfilled = false;
 
 // 1. Get all jobs & internships
 exports.getJobs = async (req, res) => {
   try {
-    const jobs = await Job.find().sort({ createdAt: -1 });
+    const jobs = await getOrSetCache('jobs:all', () => Job.find().sort({ createdAt: -1 }).lean());
     res.json(jobs);
   } catch (err) {
     console.error('Error fetching jobs:', err);
@@ -52,6 +55,7 @@ exports.createJob = async (req, res) => {
     });
 
     await newJob.save();
+    invalidateCache('jobs:all');
     res.status(201).json({ message: 'Career opening posted successfully', job: newJob });
   } catch (err) {
     console.error('Error creating job posting:', err);
@@ -88,6 +92,7 @@ exports.updateJob = async (req, res) => {
     }
 
     await job.save();
+    invalidateCache('jobs:all');
     res.json({ message: 'Career opening updated successfully', job });
   } catch (err) {
     console.error('Error updating job posting:', err);
@@ -104,6 +109,7 @@ exports.deleteJob = async (req, res) => {
     }
 
     await Job.findByIdAndDelete(req.params.id);
+    invalidateCache('jobs:all');
     res.json({ message: 'Opening deleted successfully' });
   } catch (err) {
     console.error('Error deleting job posting:', err);
@@ -255,24 +261,29 @@ exports.applyForJob = async (req, res) => {
 // 5. Get All Candidate Applications (Admin)
 exports.getApplications = async (req, res) => {
   try {
-    // Backfill legacy records missing applicationType
-    try {
-      await JobApplication.updateMany(
-        {
-          applicationType: { $exists: false },
-          $or: [
-            { jobTitle: { $regex: /intern/i } },
-            { experience: { $regex: /student|college|batch/i } }
-          ]
-        },
-        { $set: { applicationType: 'Internship' } }
-      );
-      await JobApplication.updateMany(
-        { applicationType: { $exists: false } },
-        { $set: { applicationType: 'Job', domain: '' } }
-      );
-    } catch (backfillErr) {
-      console.error('Backfill error (non-fatal):', backfillErr);
+    // Run legacy backfill at most once per server process to avoid extra DB writes on every GET
+    if (!legacyApplicationTypeBackfilled) {
+      try {
+        await Promise.all([
+          JobApplication.updateMany(
+            {
+              applicationType: { $exists: false },
+              $or: [
+                { jobTitle: { $regex: /intern/i } },
+                { experience: { $regex: /student|college|batch/i } }
+              ]
+            },
+            { $set: { applicationType: 'Internship' } }
+          ),
+          JobApplication.updateMany(
+            { applicationType: { $exists: false } },
+            { $set: { applicationType: 'Job', domain: '' } }
+          )
+        ]);
+        legacyApplicationTypeBackfilled = true;
+      } catch (backfillErr) {
+        console.error('Backfill error (non-fatal):', backfillErr);
+      }
     }
 
     const filter = {};
@@ -280,7 +291,7 @@ exports.getApplications = async (req, res) => {
       filter.applicationType = req.query.type;
     }
 
-    const applications = await JobApplication.find(filter).sort({ appliedAt: -1 });
+    const applications = await JobApplication.find(filter).sort({ appliedAt: -1 }).lean();
     res.json(applications);
   } catch (err) {
     console.error('Error fetching job applications:', err);

@@ -18,7 +18,7 @@ const logActivity = async (action, details, type = 'system', user = 'System') =>
 
 const getActivities = async (req, res) => {
     try {
-        const activities = await Activity.find().sort({ createdAt: -1 }).limit(50);
+        const activities = await Activity.find().sort({ createdAt: -1 }).limit(50).lean();
         res.status(200).json(activities);
     } catch (error) {
         console.error('Error fetching activities:', error);

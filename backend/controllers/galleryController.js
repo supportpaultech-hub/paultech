@@ -1,11 +1,12 @@
 const Gallery = require('../models/Gallery');
 const path = require('path');
 const fs = require('fs');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
 
 // 1. Get All Gallery Albums
 exports.getAlbums = async (req, res) => {
   try {
-    const albums = await Gallery.find().sort({ createdAt: -1 });
+    const albums = await getOrSetCache('gallery:all', () => Gallery.find().sort({ createdAt: -1 }).lean());
     res.json(albums);
   } catch (error) {
     console.error('Error fetching gallery albums:', error);
@@ -16,7 +17,7 @@ exports.getAlbums = async (req, res) => {
 // 2. Get Single Album by ID
 exports.getAlbumById = async (req, res) => {
   try {
-    const album = await Gallery.findById(req.params.id);
+    const album = await Gallery.findById(req.params.id).lean();
     if (!album) {
       return res.status(404).json({ error: 'Album not found' });
     }
@@ -69,6 +70,7 @@ exports.createAlbum = async (req, res) => {
     });
 
     await newAlbum.save();
+    invalidateCache('gallery:all');
     res.status(201).json(newAlbum);
   } catch (error) {
     console.error('Error creating album:', error);
@@ -95,6 +97,7 @@ exports.addImagesToAlbum = async (req, res) => {
     if (newImages.length > 0) {
       album.images = [...album.images, ...newImages];
       await album.save();
+      invalidateCache('gallery:all');
     }
 
     res.json(album);
@@ -123,6 +126,7 @@ exports.deleteImageFromAlbum = async (req, res) => {
     }
 
     await album.save();
+    invalidateCache('gallery:all');
     res.json(album);
   } catch (error) {
     console.error('Error deleting image from album:', error);
@@ -139,6 +143,7 @@ exports.deleteAlbum = async (req, res) => {
     }
 
     await Gallery.findByIdAndDelete(req.params.id);
+    invalidateCache('gallery:all');
     res.json({ message: 'Album deleted successfully' });
   } catch (error) {
     console.error('Error deleting album:', error);

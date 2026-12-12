@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { FiX, FiVideo, FiCalendar, FiClock, FiZap, FiArrowRight } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { dedupedGet } from '../utils/apiCache';
 
 const EventPopupModal = () => {
   const [popupEvent, setPopupEvent] = useState(null);
@@ -32,7 +33,7 @@ const EventPopupModal = () => {
 
   const fetchPopupEvent = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/api/events`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/events`, { ttlMs: 30000 });
       if (res.data && res.data.length > 0) {
         // Find an explicit event marked as popup that passes duration validity
         const activePopup = res.data.find(ev => ev.isPopup === true && isPopupValid(ev));

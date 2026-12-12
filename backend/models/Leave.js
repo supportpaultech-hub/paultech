@@ -68,4 +68,8 @@ const leaveSchema = new mongoose.Schema({
   }
 });
 
+leaveSchema.index({ status: 1, appliedAt: -1 });
+leaveSchema.index({ employeeEmail: 1, appliedAt: -1 });
+leaveSchema.index({ appliedAt: -1 });
+
 module.exports = mongoose.model('Leave', leaveSchema);

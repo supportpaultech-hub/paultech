@@ -20,4 +20,7 @@ enquirySchema.set('toJSON', {
   }
 });
 
+enquirySchema.index({ enquiry_date: -1 });
+enquirySchema.index({ status: 1 });
+
 module.exports = mongoose.model('Enquiry', enquirySchema);

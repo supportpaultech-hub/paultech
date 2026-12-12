@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
+import { dedupedGet } from '../utils/apiCache';
 import { 
   Briefcase, 
   GraduationCap, 
@@ -44,7 +45,7 @@ const Careers = () => {
   const fetchJobs = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE_URL}/api/jobs`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/jobs`, { ttlMs: 30000 });
       setJobs(res.data || []);
     } catch (err) {
       console.error('Error fetching careers:', err);

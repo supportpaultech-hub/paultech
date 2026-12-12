@@ -5,6 +5,7 @@ import axios from 'axios';
 import Card from '../components/Card';
 import { Link } from 'react-router-dom';
 import { API_BASE_URL } from '../student-app/config';
+import { dedupedGet } from '../utils/apiCache';
 import AboutServicesShowcase from '../components/AboutServicesShowcase';
 import { openRazorpayPopup } from '../utils/razorpay';
 import { 
@@ -371,28 +372,37 @@ const Home = () => {
   ];
 
   useEffect(() => {
-    const fetchFeaturedEvents = async () => {
+    const fetchHomeData = async () => {
       try {
-        const res = await axios.get(`${API_BASE_URL}/api/events`);
-        if (res.data && res.data.length > 0) {
+        const [eventsResult, testimonialsResult] = await Promise.allSettled([
+          dedupedGet(`${API_BASE_URL}/api/events`, { ttlMs: 30000 }),
+          dedupedGet(`${API_BASE_URL}/api/testimonials`, { ttlMs: 30000 })
+        ]);
+
+        if (eventsResult.status === 'fulfilled' && eventsResult.value?.data?.length > 0) {
+          const allEvents = eventsResult.value.data;
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          const upcoming = res.data.filter(ev => {
+          const upcoming = allEvents.filter(ev => {
             if (ev.status === 'Completed') return false;
             if (!ev.date) return true;
             const evDate = new Date(ev.date.includes('T') ? ev.date : `${ev.date}T23:59:59`);
             return isNaN(evDate.getTime()) || today <= evDate;
           });
-          setFeaturedEvents(upcoming.length > 0 ? upcoming.slice(0, 3) : res.data.slice(0, 3));
+          setFeaturedEvents(upcoming.length > 0 ? upcoming.slice(0, 3) : allEvents.slice(0, 3));
         } else {
           setFeaturedEvents(fallbackEvents);
         }
+
+        if (testimonialsResult.status === 'fulfilled' && testimonialsResult.value?.data) {
+          setTestimonials(testimonialsResult.value.data);
+        }
       } catch (err) {
-        console.error('Error fetching home events:', err);
+        console.error('Error fetching home data:', err);
         setFeaturedEvents(fallbackEvents);
       }
     };
-    fetchFeaturedEvents();
+    fetchHomeData();
   }, []);
 
   useEffect(() => {
@@ -410,18 +420,6 @@ const Home = () => {
     }, 5000);
     return () => clearInterval(timer);
   }, [featuredEvents]);
-
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      try {
-        const res = await axios.get(`${API_BASE_URL}/api/testimonials`);
-        setTestimonials(res.data);
-      } catch (err) {
-        console.error("Failed to fetch testimonials", err);
-      }
-    };
-    fetchTestimonials();
-  }, []);
 
   // Prepare repeated items so the marquee flows seamlessly and continuously without gaps
   const marqueeTestimonials = useMemo(() => {

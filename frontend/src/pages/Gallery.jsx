@@ -6,6 +6,7 @@ import {
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
+import { dedupedGet } from '../utils/apiCache';
 
 const Gallery = () => {
   const [albums, setAlbums] = useState([]);
@@ -27,7 +28,7 @@ const Gallery = () => {
   const fetchAlbums = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE_URL}/api/gallery`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/gallery`, { ttlMs: 30000 });
       setAlbums(res.data || []);
     } catch (error) {
       console.error('Error fetching gallery:', error);

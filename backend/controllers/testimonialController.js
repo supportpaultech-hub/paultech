@@ -1,8 +1,9 @@
 const Testimonial = require('../models/Testimonial');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
 
 const getTestimonials = async (req, res) => {
   try {
-    const testimonials = await Testimonial.find().sort({ createdAt: -1 });
+    const testimonials = await getOrSetCache('testimonials:all', () => Testimonial.find().sort({ createdAt: -1 }).lean());
     res.json(testimonials);
   } catch (err) {
     console.error('Error fetching testimonials:', err);
@@ -26,6 +27,7 @@ const createTestimonial = async (req, res) => {
     });
 
     await newTestimonial.save();
+    invalidateCache('testimonials:all');
     res.status(201).json(newTestimonial);
   } catch (err) {
     console.error('Error creating testimonial:', err);
@@ -57,6 +59,7 @@ const updateTestimonial = async (req, res) => {
       return res.status(404).json({ error: 'Testimonial not found' });
     }
 
+    invalidateCache('testimonials:all');
     res.json(updated);
   } catch (err) {
     console.error('Error updating testimonial:', err);
@@ -68,6 +71,7 @@ const deleteTestimonial = async (req, res) => {
   try {
     const { id } = req.params;
     await Testimonial.findByIdAndDelete(id);
+    invalidateCache('testimonials:all');
     res.json({ message: 'Testimonial deleted successfully' });
   } catch (err) {
     console.error('Error deleting testimonial:', err);

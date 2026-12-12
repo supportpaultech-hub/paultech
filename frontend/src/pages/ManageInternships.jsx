@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE_URL, formatResumeUrl } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 import { 
   GraduationCap, 
   Trash2, 
@@ -56,6 +57,7 @@ const ManageInternships = () => {
     if (!window.confirm('Are you sure you want to delete this intern application?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/jobs/applications/${id}`);
+      invalidateApiCache('/api/jobs/applications');
       setApplications(prev => prev.filter(app => app._id !== id));
       if (selectedApp?._id === id) setSelectedApp(null);
     } catch (err) {

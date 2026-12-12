@@ -8,4 +8,6 @@ const testimonialSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+testimonialSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('Testimonial', testimonialSchema);

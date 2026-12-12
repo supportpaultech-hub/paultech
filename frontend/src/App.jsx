@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet, useLocation, Link } from 'react-router-dom';
 import axios from 'axios';
 import { API_BASE_URL } from './student-app/config';
+import { dedupedGet } from './utils/apiCache';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import EventPopupModal from './components/EventPopupModal';
@@ -62,7 +63,7 @@ const MainLayout = () => {
 
   const fetchSettings = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/api/settings`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/settings`, { ttlMs: 30000 });
       if (res.data) {
         setSettings(res.data);
         localStorage.setItem('maintenanceMode', String(res.data.maintenanceMode));

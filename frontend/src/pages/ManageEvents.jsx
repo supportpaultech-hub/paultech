@@ -7,6 +7,7 @@ import {
   FiBell, FiToggleLeft, FiToggleRight, FiSliders, FiZap, FiAlertCircle
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 
 const ManageEvents = () => {
   const [events, setEvents] = useState([]);
@@ -113,6 +114,7 @@ const ManageEvents = () => {
         await axios.post(`${API_BASE_URL}/api/events`, formData);
       }
       setIsModalOpen(false);
+      invalidateApiCache('/api/events');
       fetchEvents();
     } catch (err) {
       console.error('Failed to save event', err);
@@ -127,6 +129,7 @@ const ManageEvents = () => {
         ...eventItem,
         isPopup: newStatus
       });
+      invalidateApiCache('/api/events');
       fetchEvents();
     } catch (err) {
       console.error('Failed to toggle popup status', err);
@@ -138,6 +141,7 @@ const ManageEvents = () => {
     if (!window.confirm('Are you sure you want to delete this event?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/events/${id}`);
+      invalidateApiCache('/api/events');
       fetchEvents();
     } catch (err) {
       console.error('Failed to delete event', err);

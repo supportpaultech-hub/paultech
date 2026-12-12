@@ -2,6 +2,7 @@ const Project = require('../models/Project');
 const fs = require('fs');
 const path = require('path');
 const cloudinary = require('../config/cloudinary');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
 
 // Helper to upload project image to Cloudinary with visually lossless WebP compression
 const uploadToCloudinary = async (filePath, folder = 'paultech_portfolio') => {
@@ -29,7 +30,7 @@ const uploadToCloudinary = async (filePath, folder = 'paultech_portfolio') => {
 // Get all portfolio projects
 exports.getProjects = async (req, res) => {
   try {
-    const projects = await Project.find().sort({ createdAt: -1 });
+    const projects = await getOrSetCache('projects:all', () => Project.find().sort({ createdAt: -1 }).lean());
     res.json(projects);
   } catch (err) {
     console.error('Error fetching projects:', err);
@@ -68,6 +69,7 @@ exports.createProject = async (req, res) => {
     });
 
     await newProject.save();
+    invalidateCache('projects:all');
     res.status(201).json({ message: 'Project created successfully', project: newProject });
   } catch (err) {
     console.error('Error creating project:', err);
@@ -107,6 +109,7 @@ exports.updateProject = async (req, res) => {
     }
 
     await project.save();
+    invalidateCache('projects:all');
     res.json({ message: 'Project updated successfully', project });
   } catch (err) {
     console.error('Error updating project:', err);
@@ -130,6 +133,7 @@ exports.deleteProject = async (req, res) => {
     }
 
     await Project.findByIdAndDelete(req.params.id);
+    invalidateCache('projects:all');
     res.json({ message: 'Project deleted successfully' });
   } catch (err) {
     console.error('Error deleting project:', err);

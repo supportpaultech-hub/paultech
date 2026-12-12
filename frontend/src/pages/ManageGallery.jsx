@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
+import { invalidateApiCache } from '../utils/apiCache';
 
 const ManageGallery = () => {
   const [albums, setAlbums] = useState([]);
@@ -94,6 +95,7 @@ const ManageGallery = () => {
       });
 
       alert('Gallery Album created successfully!');
+      invalidateApiCache('/api/gallery');
       setIsCreateModalOpen(false);
       resetCreateForm();
       fetchAlbums();
@@ -120,6 +122,7 @@ const ManageGallery = () => {
     if (window.confirm(`Are you sure you want to delete album "${albumTitle}" and all its photos?`)) {
       try {
         await axios.delete(`${API_BASE_URL}/api/gallery/${id}`);
+        invalidateApiCache('/api/gallery');
         fetchAlbums();
         if (selectedAlbum && selectedAlbum._id === id) {
           setSelectedAlbum(null);
@@ -137,6 +140,7 @@ const ManageGallery = () => {
           data: { imageUrl }
         });
         setSelectedAlbum(res.data);
+        invalidateApiCache('/api/gallery');
         fetchAlbums();
       } catch (err) {
         alert('Failed to delete image.');
@@ -161,6 +165,7 @@ const ManageGallery = () => {
 
       setSelectedAlbum(res.data);
       setExtraImageFiles([]);
+      invalidateApiCache('/api/gallery');
       fetchAlbums();
       alert('New photos added to album!');
     } catch (err) {

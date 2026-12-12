@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FiDownload, FiExternalLink, FiSearch, FiCode, FiLayers, FiCheckCircle, FiTag } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
+import { dedupedGet } from '../utils/apiCache';
 
 const Store = () => {
   const [templates, setTemplates] = useState([]);
@@ -17,7 +18,7 @@ const Store = () => {
 
   const fetchTemplates = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/api/templates`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/templates`, { ttlMs: 30000 });
       setTemplates(res.data);
     } catch (err) {
       console.error('Error loading templates:', err);

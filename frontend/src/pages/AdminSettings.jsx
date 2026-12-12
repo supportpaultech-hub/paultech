@@ -6,6 +6,7 @@ import {
   FiDownload, FiRefreshCw, FiAlertTriangle, FiPhone, FiMail
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 
 const AdminSettings = () => {
   const [activeTab, setActiveTab] = useState('general');
@@ -76,6 +77,7 @@ const AdminSettings = () => {
       setSaving(true);
       setMessage({ type: '', text: '' });
       await axios.put(`${API_BASE_URL}/api/settings`, settings);
+      invalidateApiCache('/api/settings');
       setMessage({ type: 'success', text: 'System settings updated successfully!' });
       setTimeout(() => setMessage({ type: '', text: '' }), 4000);
     } catch (err) {

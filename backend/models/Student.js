@@ -34,4 +34,9 @@ studentSchema.set('toJSON', {
   }
 });
 
+studentSchema.index({ joining_date: -1 });
+studentSchema.index({ 'certificate.certificateNo': 1 });
+studentSchema.index({ email: 1 });
+studentSchema.index({ phone: 1 });
+
 module.exports = mongoose.model('Student', studentSchema);

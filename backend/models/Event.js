@@ -39,4 +39,7 @@ const eventSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+eventSchema.index({ createdAt: -1 });
+eventSchema.index({ isPopup: 1, status: 1 });
+
 module.exports = mongoose.model('Event', eventSchema);

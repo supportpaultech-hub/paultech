@@ -7,6 +7,7 @@ import {
   FiX, FiZap, FiCheck, FiLock
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { dedupedGet, invalidateApiCache } from '../utils/apiCache';
 
 const Events = () => {
   const [events, setEvents] = useState([]);
@@ -29,7 +30,7 @@ const Events = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`${API_BASE_URL}/api/events`);
+      const res = await dedupedGet(`${API_BASE_URL}/api/events`, { ttlMs: 30000 });
       setEvents(res.data || []);
     } catch (err) {
       console.error('Failed to fetch events from backend', err);
@@ -69,6 +70,7 @@ const Events = () => {
         phone: formData.phone
       });
 
+      invalidateApiCache('/api/events');
       setRegistrationSuccess({
         meetingLink: res.data.meetingLink || selectedEvent.meetingLink,
         eventTitle: selectedEvent.title

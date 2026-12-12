@@ -189,20 +189,20 @@ const deleteLeave = async (req, res) => {
 // 6. Admin / Global: Get Leave Statistics
 const getLeaveStats = async (req, res) => {
   try {
-    const totalLeaves = await Leave.countDocuments();
-    const pendingCount = await Leave.countDocuments({ status: 'Pending' });
-    const approvedCount = await Leave.countDocuments({ status: 'Approved' });
-    const rejectedCount = await Leave.countDocuments({ status: 'Rejected' });
-
-    // Count employees on leave today
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    
-    const onLeaveToday = await Leave.countDocuments({
-      status: 'Approved',
-      startDate: { $lte: today },
-      endDate: { $gte: today }
-    });
+
+    const [totalLeaves, pendingCount, approvedCount, rejectedCount, onLeaveToday] = await Promise.all([
+      Leave.countDocuments(),
+      Leave.countDocuments({ status: 'Pending' }),
+      Leave.countDocuments({ status: 'Approved' }),
+      Leave.countDocuments({ status: 'Rejected' }),
+      Leave.countDocuments({
+        status: 'Approved',
+        startDate: { $lte: today },
+        endDate: { $gte: today }
+      })
+    ]);
 
     res.json({
       totalLeaves,

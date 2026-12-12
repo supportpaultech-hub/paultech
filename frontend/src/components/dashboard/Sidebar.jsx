@@ -7,6 +7,7 @@ import {
   FiLogOut, FiX, FiClock, FiImage, FiAward, FiVideo
 } from 'react-icons/fi';
 import { API_BASE_URL } from '../../student-app/config';
+import { dedupedGet } from '../../utils/apiCache';
 
 const Sidebar = ({ role = 'admin', isCollapsed = false, isMobileOpen = false, setIsMobileOpen }) => {
   const [inquiriesCount, setInquiriesCount] = useState(0);
@@ -20,25 +21,28 @@ const Sidebar = ({ role = 'admin', isCollapsed = false, isMobileOpen = false, se
     if (role === 'admin') {
       const fetchNotificationCounts = async () => {
         try {
-          // 1. Fetch Client Inquiries Count
-          const contactRes = await axios.get(`${API_BASE_URL}/api/contact`);
+          const [contactRes, attendanceRes, leavesRes, appsRes] = await Promise.all([
+            dedupedGet(`${API_BASE_URL}/api/contact`, { ttlMs: 10000 }),
+            dedupedGet(`${API_BASE_URL}/api/attendance/all`, { ttlMs: 10000 }),
+            dedupedGet(`${API_BASE_URL}/api/leaves/stats`, { ttlMs: 10000 }),
+            dedupedGet(`${API_BASE_URL}/api/jobs/applications`, { ttlMs: 10000 })
+          ]);
+
+          // 1. Client Inquiries Count
           const totalInquiries = contactRes.data.length;
           const seenInquiries = parseInt(localStorage.getItem('seenInquiriesCount') || '0', 10);
           setInquiriesCount(totalInquiries > seenInquiries ? totalInquiries - seenInquiries : 0);
 
-          // 2. Fetch Employee Attendance Logs Count
-          const attendanceRes = await axios.get(`${API_BASE_URL}/api/attendance/all`);
+          // 2. Employee Attendance Logs Count
           const totalAttendance = attendanceRes.data.length;
           const seenAttendance = parseInt(localStorage.getItem('seenAttendanceCount') || '0', 10);
           setAttendanceCount(totalAttendance > seenAttendance ? totalAttendance - seenAttendance : 0);
 
-          // 3. Fetch Pending Employee Leaves Count
-          const leavesRes = await axios.get(`${API_BASE_URL}/api/leaves/stats`);
+          // 3. Pending Employee Leaves Count
           const pendingLeaves = leavesRes.data?.pendingCount || 0;
           setPendingLeavesCount(pendingLeaves);
 
-          // 4. Fetch Internship & Job Applications Count
-          const appsRes = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
+          // 4. Internship & Job Applications Count
           const allApps = appsRes.data || [];
 
           const internApps = allApps.filter(a => {
@@ -52,7 +56,6 @@ const Sidebar = ({ role = 'admin', isCollapsed = false, isMobileOpen = false, se
             return !internApps.some(ia => ia._id === a._id);
           });
 
-          // Pending applications needing admin evaluation
           const pendingInterns = internApps.filter(a => !a.status || a.status === 'Pending' || a.status === 'Pending Review');
           const pendingJobs = jobApps.filter(a => !a.status || a.status === 'Pending' || a.status === 'Pending Review');
 

@@ -67,52 +67,46 @@ const getTodayDateString = () => {
   return istDateStr;
 };
 
-// Automatic 7:00 PM Punch-OUT engine
-// If an employee punched IN, but has not punched OUT before 7:00 PM (19:00 IST),
-// automatically punch them out at 07:00:00 PM on the same day.
-const autoCloseUnpunchedAttendance = async () => {
+// Automatic 7:00 PM Punch-OUT engine (throttled + bulk update for zero per-request overhead)
+let lastAutoCloseRunMs = 0;
+const AUTO_CLOSE_THROTTLE_MS = 45 * 1000;
+
+const autoCloseUnpunchedAttendance = async (force = false) => {
+  const nowMs = Date.now();
+  if (!force && nowMs - lastAutoCloseRunMs < AUTO_CLOSE_THROTTLE_MS) {
+    return;
+  }
+  lastAutoCloseRunMs = nowMs;
+
   try {
     const { istDateStr, hour } = getISTDateTime();
 
-    // Condition 1: Any past dates (< istDateStr) where employee punched IN but never punched OUT
-    const conditions = [
-      {
-        date: { $lt: istDateStr },
-        $or: [
-          { checkOutTime: { $exists: false } },
-          { checkOutTime: null },
-          { checkOutTime: '' },
-          { status: 'Present' }
-        ]
-      }
-    ];
+    const openStatusFilter = {
+      $or: [
+        { checkOutTime: { $exists: false } },
+        { checkOutTime: null },
+        { checkOutTime: '' },
+        { status: 'Present' }
+      ]
+    };
 
-    // Condition 2: Today's date (=== istDateStr) IF current IST time is 7:00 PM (19:00) or later
+    const conditions = [{ date: { $lt: istDateStr }, ...openStatusFilter }];
     if (hour >= 19) {
-      conditions.push({
-        date: istDateStr,
-        $or: [
-          { checkOutTime: { $exists: false } },
-          { checkOutTime: null },
-          { checkOutTime: '' },
-          { status: 'Present' }
-        ]
-      });
+      conditions.push({ date: istDateStr, ...openStatusFilter });
     }
 
-    const recordsToClose = await Attendance.find({ $or: conditions });
-
-    if (recordsToClose && recordsToClose.length > 0) {
-      for (const record of recordsToClose) {
-        record.checkOutTime = '07:00:00 PM';
-        record.status = 'Checked Out';
-        const note = 'Auto Punch-OUT (07:00 PM)';
-        if (!record.deviceTime || !record.deviceTime.includes('Auto')) {
-          record.deviceTime = record.deviceTime ? `${record.deviceTime} | ${note}` : note;
+    const res = await Attendance.updateMany(
+      { $or: conditions },
+      {
+        $set: {
+          checkOutTime: '07:00:00 PM',
+          status: 'Checked Out'
         }
-        await record.save();
       }
-      console.log(`[Auto Punch-OUT] Auto-closed ${recordsToClose.length} employee attendance record(s) at 07:00 PM.`);
+    );
+
+    if (res.modifiedCount > 0) {
+      console.log(`[Auto Punch-OUT] Auto-closed ${res.modifiedCount} employee attendance record(s) at 07:00 PM.`);
     }
   } catch (err) {
     console.error('Error in autoCloseUnpunchedAttendance:', err);
@@ -331,13 +325,13 @@ exports.adminCheckOut = async (req, res) => {
 // Get All Attendance Logs (Admin) - Enrich with user profile (Name, Employee ID, Cloudinary Avatar)
 exports.getAllAttendance = async (req, res) => {
   try {
-    // Run auto-close check first
+    // Run throttled auto-close check
     await autoCloseUnpunchedAttendance();
 
-    const logs = await Attendance.find().sort({ createdAt: -1 }).lean();
-    
-    // Fetch all users from DB
-    const users = await User.find().lean();
+    const [logs, users] = await Promise.all([
+      Attendance.find().sort({ createdAt: -1 }).lean(),
+      User.find().select('username email employeeId firstName lastName designation department img').lean()
+    ]);
     const userMap = {};
     users.forEach(u => {
       if (u.username) userMap[u.username.toLowerCase()] = u;

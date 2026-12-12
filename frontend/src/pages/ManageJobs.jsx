@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 import { 
   Briefcase, 
   GraduationCap, 
@@ -164,6 +165,7 @@ const ManageJobs = () => {
         description: '',
         requirements: ''
       });
+      invalidateApiCache('/api/jobs');
       fetchJobs();
     } catch (err) {
       console.error('Error saving job posting:', err);
@@ -177,6 +179,7 @@ const ManageJobs = () => {
     if (!window.confirm('Are you sure you want to delete this career opening?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/jobs/${id}`);
+      invalidateApiCache('/api/jobs');
       fetchJobs();
     } catch (err) {
       console.error('Error deleting job posting:', err);
@@ -187,6 +190,7 @@ const ManageJobs = () => {
   const handleStatusChange = async (appId, newStatus) => {
     try {
       await axios.put(`${API_BASE_URL}/api/jobs/applications/${appId}/status`, { status: newStatus });
+      invalidateApiCache('/api/jobs/applications');
       setApplications(prev => prev.map(app => app._id === appId ? { ...app, status: newStatus } : app));
     } catch (err) {
       console.error('Error updating application status:', err);
@@ -198,6 +202,7 @@ const ManageJobs = () => {
     if (!window.confirm('Are you sure you want to delete this candidate application?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/jobs/applications/${id}`);
+      invalidateApiCache('/api/jobs/applications');
       setApplications(prev => prev.filter(app => app._id !== id));
     } catch (err) {
       console.error('Error deleting application:', err);

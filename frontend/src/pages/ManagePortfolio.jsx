@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
 import { compressImageHighQuality, optimizeCloudinaryUrl } from '../utils/imageOptimizer';
+import { invalidateApiCache } from '../utils/apiCache';
 import { 
   FolderPlus, 
   Trash2, 
@@ -157,6 +158,7 @@ const ManagePortfolio = () => {
         alert('Portfolio project added successfully!');
       }
 
+      invalidateApiCache('/api/projects');
       resetModal();
       fetchProjects();
     } catch (err) {
@@ -171,6 +173,7 @@ const ManagePortfolio = () => {
     if (!window.confirm('Are you sure you want to delete this portfolio project?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/projects/${id}`);
+      invalidateApiCache('/api/projects');
       fetchProjects();
     } catch (err) {
       console.error('Error deleting project:', err);

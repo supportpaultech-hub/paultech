@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { FiPlus, FiTrash2, FiExternalLink, FiUploadCloud, FiPackage, FiCheck, FiX, FiEdit2, FiImage } from 'react-icons/fi';
 import { API_BASE_URL } from '../student-app/config';
+import { invalidateApiCache } from '../utils/apiCache';
 
 const DEFAULT_THUMBNAIL = 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80';
 
@@ -113,6 +114,7 @@ const ManageTemplates = () => {
       }
       resetForm();
       setIsModalOpen(false);
+      invalidateApiCache('/api/templates');
       fetchTemplates();
     } catch (err) {
       console.error('Error saving template:', err);
@@ -126,6 +128,7 @@ const ManageTemplates = () => {
     if (!window.confirm('Are you sure you want to delete this template?')) return;
     try {
       await axios.delete(`${API_BASE_URL}/api/templates/${id}`);
+      invalidateApiCache('/api/templates');
       fetchTemplates();
     } catch (err) {
       console.error('Error deleting template:', err);

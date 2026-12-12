@@ -16,6 +16,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { API_BASE_URL } from '../../student-app/config';
+import { dedupedGet } from '../../utils/apiCache';
 
 const Topbar = ({ role = 'admin', isCollapsed = false, onToggleSidebar }) => {
   const [profileImg, setProfileImg] = useState('');
@@ -91,8 +92,12 @@ const Topbar = ({ role = 'admin', isCollapsed = false, onToggleSidebar }) => {
     if (role === 'admin') {
       const fetchNotifications = async () => {
         try {
-          // Applications (Internships & Jobs)
-          const appsRes = await axios.get(`${API_BASE_URL}/api/jobs/applications`);
+          const [appsRes, contactRes, leavesRes] = await Promise.all([
+            dedupedGet(`${API_BASE_URL}/api/jobs/applications`, { ttlMs: 10000 }),
+            dedupedGet(`${API_BASE_URL}/api/contact`, { ttlMs: 10000 }),
+            dedupedGet(`${API_BASE_URL}/api/leaves/stats`, { ttlMs: 10000 })
+          ]);
+
           const allApps = appsRes.data || [];
 
           const interns = allApps.filter(a => {
@@ -112,14 +117,10 @@ const Topbar = ({ role = 'admin', isCollapsed = false, onToggleSidebar }) => {
           setInternApps(pendingInterns);
           setJobApps(pendingJobs);
 
-          // Inquiries
-          const contactRes = await axios.get(`${API_BASE_URL}/api/contact`);
           const totalInquiries = contactRes.data.length;
           const seenInquiries = parseInt(localStorage.getItem('seenInquiriesCount') || '0', 10);
           setInquiriesCount(totalInquiries > seenInquiries ? totalInquiries - seenInquiries : 0);
 
-          // Leaves
-          const leavesRes = await axios.get(`${API_BASE_URL}/api/leaves/stats`);
           setPendingLeavesCount(leavesRes.data?.pendingCount || 0);
         } catch (err) {
           console.error('Error fetching admin notifications in Topbar:', err);

@@ -2,6 +2,7 @@ const Template = require('../models/Template');
 const fs = require('fs');
 const path = require('path');
 const cloudinary = require('../config/cloudinary');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
 
 // Helper to upload image file to Cloudinary
 const uploadToCloudinary = async (filePath, folder = 'paultech_templates') => {
@@ -21,7 +22,7 @@ const uploadToCloudinary = async (filePath, folder = 'paultech_templates') => {
 // Get all templates
 exports.getTemplates = async (req, res) => {
   try {
-    const templates = await Template.find().sort({ createdAt: -1 });
+    const templates = await getOrSetCache('templates:all', () => Template.find().sort({ createdAt: -1 }).lean());
     res.json(templates);
   } catch (err) {
     console.error('Error fetching templates:', err);
@@ -32,7 +33,7 @@ exports.getTemplates = async (req, res) => {
 // Get single template
 exports.getTemplateById = async (req, res) => {
   try {
-    const template = await Template.findById(req.params.id);
+    const template = await Template.findById(req.params.id).lean();
     if (!template) {
       return res.status(404).json({ error: 'Template not found' });
     }
@@ -94,6 +95,7 @@ exports.createTemplate = async (req, res) => {
     });
 
     await newTemplate.save();
+    invalidateCache('templates:all');
     res.status(201).json({ message: 'Template created successfully', template: newTemplate });
   } catch (err) {
     console.error('Error creating template:', err);
@@ -149,6 +151,7 @@ exports.updateTemplate = async (req, res) => {
     }
 
     await template.save();
+    invalidateCache('templates:all');
     res.json({ message: 'Template updated successfully', template });
   } catch (err) {
     console.error('Error updating template:', err);
@@ -175,6 +178,7 @@ exports.deleteTemplate = async (req, res) => {
     }
 
     await Template.findByIdAndDelete(req.params.id);
+    invalidateCache('templates:all');
     res.json({ message: 'Template deleted successfully' });
   } catch (err) {
     console.error('Error deleting template:', err);

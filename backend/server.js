@@ -34,6 +34,9 @@ dotenv.config({ quiet: true });
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.disable('x-powered-by');
+app.set('etag', 'strong');
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -66,6 +69,10 @@ app.use('/api/offer-letter', offerLetterRoutes);
 
 app.get('/', (req, res) => {
     res.send('PaulTech Software Services API is running');
+});
+
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ status: 'ok', uptime: Math.round(process.uptime()) });
 });
 
 // Global Error Handler

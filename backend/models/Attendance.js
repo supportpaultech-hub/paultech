@@ -50,4 +50,9 @@ const attendanceSchema = new mongoose.Schema({
   }
 });
 
+attendanceSchema.index({ date: 1, status: 1 });
+attendanceSchema.index({ employeeEmail: 1, date: -1 });
+attendanceSchema.index({ employeeId: 1, date: -1 });
+attendanceSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('Attendance', attendanceSchema);

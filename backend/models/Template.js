@@ -46,4 +46,7 @@ const templateSchema = new mongoose.Schema({
   }
 });
 
+templateSchema.index({ createdAt: -1 });
+templateSchema.index({ category: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Template', templateSchema);

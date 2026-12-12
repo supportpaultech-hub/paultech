@@ -7,15 +7,20 @@ const Job = require('../models/Job');
 const Project = require('../models/Project');
 const Gallery = require('../models/Gallery');
 const { logActivity } = require('./activityController');
+const { getOrSetCache, invalidateCache } = require('../utils/ttlCache');
 
 // Get System Settings
 exports.getSettings = async (req, res) => {
   try {
-    let settings = await Settings.findOne();
-    if (!settings) {
-      settings = new Settings();
-      await settings.save();
-    }
+    const settings = await getOrSetCache('settings:main', async () => {
+      let doc = await Settings.findOne().lean();
+      if (!doc) {
+        const created = new Settings();
+        await created.save();
+        doc = created.toObject();
+      }
+      return doc;
+    });
     res.json(settings);
   } catch (err) {
     console.error('Error fetching settings:', err);
@@ -34,6 +39,7 @@ exports.updateSettings = async (req, res) => {
       settings.updatedAt = new Date();
     }
     await settings.save();
+    invalidateCache('settings:main');
     await logActivity('Settings Updated', 'System configuration updated by Admin', 'system', 'Admin');
     res.json({ message: 'Settings saved successfully', settings });
   } catch (err) {
@@ -74,6 +80,7 @@ exports.createBackup = async (req, res) => {
     if (settings) {
       settings.lastBackupDate = new Date();
       await settings.save();
+      invalidateCache('settings:main');
     }
 
     await logActivity('Backup Created', 'Full system database backup generated', 'system', 'Admin');

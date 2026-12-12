@@ -55,19 +55,19 @@ const verifyCertificate = async (req, res) => {
     const regexPattern = new RegExp('^' + cleanCertNo.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$', 'i');
 
     // First search in Certificate collection
-    let cert = await Certificate.findOne({
+    const cert = await Certificate.findOne({
       $or: [
         { certificateNo: regexPattern },
         { certificateNo: cleanCertNo },
         { email: cleanCertNo.toLowerCase() },
         { phone: cleanCertNo }
       ]
-    });
+    }).lean();
 
     if (cert) {
       return res.json({
         found: true,
-        certificate: cert
+        certificate: { ...cert, id: cert._id }
       });
     }
 
@@ -79,7 +79,7 @@ const verifyCertificate = async (req, res) => {
         { email: cleanCertNo.toLowerCase() },
         { phone: cleanCertNo }
       ]
-    });
+    }).lean();
 
     if (student) {
       const mappedCert = {
@@ -112,24 +112,29 @@ const verifyCertificate = async (req, res) => {
   }
 };
 
-// 2. Get All Certificates (Admin) - Auto Syncs from Student App to ensure complete list
+// 2. Get All Certificates (Admin) - Auto Syncs from Student App in O(1) lookup without N+1 queries
 const getAllCertificates = async (req, res) => {
   try {
-    // Auto-sync any unsynced students from Student App
     try {
-      const students = await Student.find();
+      const [students, existingCerts] = await Promise.all([
+        Student.find().lean(),
+        Certificate.find({}, { certificateNo: 1, email: 1 }).lean()
+      ]);
+
+      const existingCertNos = new Set(existingCerts.map(c => (c.certificateNo || '').toUpperCase()));
+      const existingEmails = new Set(existingCerts.map(c => (c.email || '').toLowerCase()).filter(Boolean));
+
       for (let index = 0; index < students.length; index++) {
         const st = students[index];
-        const certNo = st.certificate?.certificateNo || await generateCertificateNo();
+        const stCertNo = st.certificate?.certificateNo;
+        const stEmail = st.email ? st.email.toLowerCase() : '';
 
-        const existing = await Certificate.findOne({
-          $or: [
-            { certificateNo: certNo },
-            { email: st.email ? st.email.toLowerCase() : '____nonexist____' }
-          ]
-        });
+        const alreadySynced =
+          (stCertNo && existingCertNos.has(stCertNo.toUpperCase())) ||
+          (stEmail && existingEmails.has(stEmail));
 
-        if (!existing) {
+        if (!alreadySynced) {
+          const certNo = stCertNo || await generateCertificateNo();
           const start = st.certificate?.startDate || st.joining_date;
           const durationMonths = st.duration || 3;
           const end = st.certificate?.endDate || new Date(new Date(start).setMonth(new Date(start).getMonth() + durationMonths));
@@ -137,7 +142,7 @@ const getAllCertificates = async (req, res) => {
           await Certificate.create({
             certificateNo: certNo,
             candidateName: st.name,
-            email: st.email ? st.email.toLowerCase() : '',
+            email: stEmail,
             phone: st.phone || '',
             domain: st.domain,
             startDate: start,
@@ -147,14 +152,23 @@ const getAllCertificates = async (req, res) => {
             studentId: st._id
           });
 
-          if (!st.certificate?.certificateNo) {
-            st.certificate = {
-              certificateNo: certNo,
-              startDate: start,
-              endDate: end,
-              issueDate: new Date()
-            };
-            await st.save();
+          existingCertNos.add(certNo.toUpperCase());
+          if (stEmail) existingEmails.add(stEmail);
+
+          if (!stCertNo) {
+            await Student.updateOne(
+              { _id: st._id },
+              {
+                $set: {
+                  certificate: {
+                    certificateNo: certNo,
+                    startDate: start,
+                    endDate: end,
+                    issueDate: new Date()
+                  }
+                }
+              }
+            );
           }
         }
       }
@@ -162,8 +176,8 @@ const getAllCertificates = async (req, res) => {
       console.error('Auto-sync error in getAllCertificates:', syncErr);
     }
 
-    const certs = await Certificate.find().sort({ created_at: -1 });
-    res.json(certs);
+    const certs = await Certificate.find().sort({ created_at: -1 }).lean();
+    res.json(certs.map(c => ({ ...c, id: c._id })));
   } catch (err) {
     console.error('Error fetching certificates:', err);
     res.status(500).json({ error: 'Server error' });
