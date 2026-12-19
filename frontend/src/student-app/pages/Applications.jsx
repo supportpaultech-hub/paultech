@@ -211,17 +211,18 @@ export default function Applications({ user }) {
             Candidate Applications & Offer Letter Management
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <button 
+            type="button"
             className="btn btn-excel" 
             onClick={handleExport}
           >
-            <FileSpreadsheet size={18} style={{ marginRight: '0.5rem' }} />
-            Export Excel
+            <FileSpreadsheet size={15} />
+            <span>Export Excel</span>
           </button>
-          <Link to="/student/students" className="btn btn-primary" style={{ color: '#ffffff', textDecoration: 'none' }}>
-            <Users size={18} style={{ marginRight: '0.5rem', color: '#ffffff' }} />
-            <span style={{ color: '#ffffff', fontWeight: 600 }}>Student Directory</span>
+          <Link to="/student/students" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+            <Users size={15} />
+            <span>Student Directory</span>
           </Link>
         </div>
       </div>

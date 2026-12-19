@@ -306,23 +306,24 @@ export default function StudentDirectory({ user }) {
             Registered Interns & Active Student Management
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <button 
-            className="btn btn-secondary" 
-            style={{ color: '#107c41', borderColor: '#107c41' }}
+            type="button"
+            className="btn btn-excel" 
             onClick={handleExport}
           >
-            <FileSpreadsheet size={18} style={{ marginRight: '0.5rem' }} />
-            Export Excel
+            <FileSpreadsheet size={15} />
+            <span>Export Excel</span>
           </button>
 
           <button 
+            type="button"
             className="btn btn-secondary" 
-            style={{ color: '#ea580c', borderColor: '#ea580c', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            style={{ color: '#ea580c', borderColor: 'rgba(234, 88, 12, 0.35)' }}
             onClick={() => setShowOfferLetterTemplateModal(true)}
             title="View / Download Blank Offer Letter Format & Domain Templates"
           >
-            <span>📜</span>
+            <FileText size={15} />
             <span>Offer Letter</span>
           </button>
           
@@ -330,24 +331,21 @@ export default function StudentDirectory({ user }) {
             to="/student/applications"
             className="btn btn-secondary"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
               color: 'var(--accent-primary)',
-              borderColor: 'var(--accent-primary)',
+              borderColor: 'rgba(249, 115, 22, 0.35)',
               textDecoration: 'none'
             }}
           >
-            <GraduationCap size={18} />
+            <GraduationCap size={15} />
             <span>Applications</span>
             {pendingAppsCount > 0 && (
               <span style={{
                 background: '#f97316',
                 color: '#fff',
-                fontSize: '0.7rem',
-                fontWeight: 800,
+                fontSize: '0.68rem',
+                fontWeight: 700,
                 borderRadius: '9999px',
-                padding: '0.1rem 0.45rem'
+                padding: '0.08rem 0.4rem'
               }}>
                 {pendingAppsCount} new
               </span>
@@ -355,9 +353,9 @@ export default function StudentDirectory({ user }) {
           </Link>
           
           {user.role === 'STUDENT_ADMIN' && (
-            <button className="btn btn-primary" onClick={handleOpenAdd} style={{ color: '#ffffff' }}>
-              <Plus size={18} style={{ marginRight: '0.5rem', color: '#ffffff' }} />
-              <span style={{ color: '#ffffff', fontWeight: 600 }}>Add Intern</span>
+            <button type="button" className="btn btn-primary" onClick={handleOpenAdd}>
+              <Plus size={15} />
+              <span>Add Intern</span>
             </button>
           )}
         </div>

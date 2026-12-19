@@ -149,10 +149,10 @@ export default function Enquiries({ user }) {
             Manage prospective student inquiries and lead conversions
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
           <button 
-            className="btn btn-secondary" 
-            style={{ color: '#107c41', borderColor: '#107c41' }}
+            type="button"
+            className="btn btn-excel" 
             onClick={() => {
               const cols = [
                 { label: 'Name', key: 'name' },
@@ -166,12 +166,12 @@ export default function Enquiries({ user }) {
               exportToExcel(filteredEnquiries, cols, 'Student_Enquiries');
             }}
           >
-            <FileSpreadsheet size={18} style={{ marginRight: '0.5rem' }} />
-            Export Excel
+            <FileSpreadsheet size={15} />
+            <span>Export Excel</span>
           </button>
-          <button className="btn btn-primary" onClick={handleOpenAdd} style={{ color: '#ffffff' }}>
-            <Plus size={18} style={{ marginRight: '0.5rem', color: '#ffffff' }} />
-            <span style={{ color: '#ffffff', fontWeight: 600 }}>New Enquiry</span>
+          <button type="button" className="btn btn-primary" onClick={handleOpenAdd}>
+            <Plus size={15} />
+            <span>New Enquiry</span>
           </button>
         </div>
       </div>
