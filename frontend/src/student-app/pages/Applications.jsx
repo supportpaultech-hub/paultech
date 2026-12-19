@@ -28,12 +28,12 @@ import { exportToExcel } from '../utils/exportToExcel';
 import OfferLetterModal from '../components/OfferLetterModal';
 
 const PRESET_DOMAINS = [
-  'MERN stack', 
-  'Full stack (DJANGO)', 
-  'FULL STACK PHP', 
-  'WEB DESIGN', 
-  'Data Analytics', 
-  'DATA Science', 
+  'MERN Stack',
+  'Full Stack using Python',
+  'Full Stack using PHP',
+  'Frontend Web Development',
+  'Data Analytics',
+  'Data Science',
   'AI/ML',
   'Human Resources (HR)',
   'Marketing',
@@ -137,7 +137,7 @@ export default function Applications({ user }) {
   const handleAccept = async (app) => {
     const candidateName = app.candidateName || 'Student';
     const email = app.candidateEmail || '';
-    const domain = app.domain || 'MERN stack';
+    const domain = app.domain || 'MERN Stack';
     const duration = app.duration || 2;
 
     const confirmMsg = `Accept ${candidateName} for ${domain} (${duration} Months)?\n\nThis will automatically:\n1. Enroll candidate into Student Directory\n2. Generate official Certificate sequence\n3. Dispatch official Offer Letter email to ${email}`;
@@ -387,7 +387,7 @@ export default function Applications({ user }) {
                     {/* Domain Capsule Badge */}
                     <td>
                       <span className="badge badge-domain" style={{ fontWeight: 600, padding: '0.3rem 0.75rem', borderRadius: '8px' }}>
-                        {app.domain || 'MERN stack'}
+                        {app.domain || 'MERN Stack'}
                       </span>
                     </td>
 
@@ -583,7 +583,7 @@ export default function Applications({ user }) {
                   {/* Badges Row */}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center', marginBottom: '0.65rem' }}>
                     <span className="badge badge-domain" style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem' }}>
-                      {app.domain || 'MERN stack'}
+                      {app.domain || 'MERN Stack'}
                     </span>
                     {isAccepted ? (
                       <span className="badge badge-active" style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem' }}>
@@ -696,7 +696,7 @@ export default function Applications({ user }) {
                 <div style={{ background: 'var(--bg-primary)', padding: '0.85rem', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 700, letterSpacing: '0.04em' }}>DOMAIN</div>
                   <div style={{ fontWeight: 700, marginTop: '0.25rem', color: 'var(--accent-primary)', fontSize: '0.92rem' }}>
-                    {selectedApp.domain || 'MERN stack'}
+                    {selectedApp.domain || 'MERN Stack'}
                   </div>
                 </div>
 

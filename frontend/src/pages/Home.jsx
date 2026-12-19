@@ -186,11 +186,11 @@ const Home = () => {
   // Apply Modal State for Internships
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [internshipMode, setInternshipMode] = useState('Offline'); // 'Offline' | 'Online'
-  const [domain, setDomain] = useState('MERN stack');
+  const [domain, setDomain] = useState('MERN Stack');
 
-  const handleOpenApplyModal = (mode = 'Offline', initialDomain = 'MERN stack') => {
+  const handleOpenApplyModal = (mode = 'Offline', initialDomain = 'MERN Stack') => {
     setInternshipMode(mode || 'Offline');
-    setDomain(initialDomain || 'MERN stack');
+    setDomain(initialDomain || 'MERN Stack');
     setIsApplyModalOpen(true);
   };
 

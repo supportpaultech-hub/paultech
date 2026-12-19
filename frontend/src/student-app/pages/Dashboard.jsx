@@ -26,12 +26,12 @@ import {
 import { API_BASE_URL } from '../config';
 
 const PRESET_DOMAINS = [
-  'MERN stack',
-  'Full stack (DJANGO)',
-  'FULL STACK PHP',
-  'WEB DESIGN',
+  'MERN Stack',
+  'Full Stack using Python',
+  'Full Stack using PHP',
+  'Frontend Web Development',
   'Data Analytics',
-  'DATA Science',
+  'Data Science',
   'AI/ML',
   'Human Resources (HR)',
   'Marketing',

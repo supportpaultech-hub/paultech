@@ -63,9 +63,9 @@ const DOMAIN_CONFIGS = {
   },
 
   // 3. MERN Stack
-  'MERN stack': {
+  'MERN Stack': {
     domainKey: 'MERN',
-    aliases: ['MERN', 'MERN Stack', 'React', 'Node.js', 'MongoDB', 'Express'],
+    aliases: ['MERN', 'MERN stack', 'React', 'Node.js', 'MongoDB', 'Express'],
     positionTitle: 'MERN Stack Web Development Intern',
     positionShort: 'MERN Stack Intern',
     department: 'IT',
@@ -81,9 +81,9 @@ const DOMAIN_CONFIGS = {
   },
 
   // 4. Python / Django Full Stack
-  'Full stack (DJANGO)': {
+  'Full Stack using Python': {
     domainKey: 'DJANGO',
-    aliases: ['Python', 'Django', 'Full stack Django', 'Python Developer', 'Python Full Stack'],
+    aliases: ['Python', 'Django', 'Full stack (DJANGO)', 'Full stack Django', 'Python Developer', 'Python Full Stack', 'Full stack using Python'],
     positionTitle: 'Python & Django Full Stack Intern',
     positionShort: 'Python Developer Intern',
     department: 'IT',
@@ -99,9 +99,9 @@ const DOMAIN_CONFIGS = {
   },
 
   // 5. Full Stack PHP
-  'FULL STACK PHP': {
+  'Full Stack using PHP': {
     domainKey: 'PHP',
-    aliases: ['PHP', 'Laravel', 'Full Stack PHP', 'PHP Developer'],
+    aliases: ['PHP', 'Laravel', 'FULL STACK PHP', 'Full Stack PHP', 'PHP Developer', 'Full stack using PHP'],
     positionTitle: 'Full Stack PHP Development Intern',
     positionShort: 'PHP Developer Intern',
     department: 'IT',
@@ -116,14 +116,14 @@ const DOMAIN_CONFIGS = {
     ]
   },
 
-  // 6. Web Design / UI/UX
-  'WEB DESIGN': {
+  // 6. Frontend Web Development / Web Design
+  'Frontend Web Development': {
     domainKey: 'WEB_DESIGN',
-    aliases: ['Web Design', 'UI/UX', 'UI / UX', 'Frontend Design', 'Figma', 'Web Designer'],
-    positionTitle: 'UI/UX & Web Design Intern',
-    positionShort: 'Web Designer Intern',
-    department: 'Design',
-    subjectLine: 'Subject: Internship Offer for Web Design & UI/UX',
+    aliases: ['WEB DESIGN', 'Web Design', 'UI/UX', 'UI / UX', 'Frontend Design', 'Frontend', 'Figma', 'Web Designer'],
+    positionTitle: 'Frontend Web Development Intern',
+    positionShort: 'Frontend Web Developer Intern',
+    department: 'IT',
+    subjectLine: 'Subject: Internship Offer for Frontend Web Development',
     reportingTo: 'Mrs. Daljeet, Senior HR department',
     defaultDuration: '60 Days',
     isInlineDetails: false,
@@ -153,9 +153,9 @@ const DOMAIN_CONFIGS = {
   },
 
   // 8. Data Science
-  'DATA Science': {
+  'Data Science': {
     domainKey: 'DATA_SCIENCE',
-    aliases: ['Data Science', 'Machine Learning', 'Data Scientist', 'ML'],
+    aliases: ['DATA Science', 'Data science', 'Machine Learning', 'Data Scientist', 'ML'],
     positionTitle: 'Data Science & Machine Learning Intern',
     positionShort: 'Data Science Intern',
     department: 'Data Science',

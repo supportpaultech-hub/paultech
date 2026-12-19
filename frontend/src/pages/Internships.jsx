@@ -19,7 +19,7 @@ import {
 const INTERNSHIP_TRACKS = [
   // IT TRACKS
   {
-    title: "Full stack using PHP",
+    title: "Full Stack using PHP",
     category: "IT",
     icon: Code2,
     color: "from-indigo-500 to-purple-600",
@@ -27,7 +27,7 @@ const INTERNSHIP_TRACKS = [
     desc: "Master modern server-side engineering with PHP and the Laravel ecosystem. Build secure relational database architectures, robust authentication, and enterprise portals."
   },
   {
-    title: "Full stack using Python",
+    title: "Full Stack using Python",
     category: "IT",
     icon: Terminal,
     color: "from-blue-500 to-emerald-500",
@@ -35,12 +35,20 @@ const INTERNSHIP_TRACKS = [
     desc: "Develop full-stack web applications using Python, Django, and FastAPI with reactive modern frontends. Implement clean architecture, ORM models, and async tasks."
   },
   {
-    title: "MERN stack",
+    title: "MERN Stack",
     category: "IT",
     icon: Layers,
     color: "from-orange-500 to-amber-500",
     skills: ["MongoDB", "Express.js", "React.js", "Node.js", "TailwindCSS", "JWT Auth"],
     desc: "Build scalable JavaScript applications across the entire stack. Master reactive frontend state, custom RESTful backends, NoSQL schema design, and production cloud deployment."
+  },
+  {
+    title: "Frontend Web Development",
+    category: "IT",
+    icon: Code2,
+    color: "from-amber-500 to-orange-600",
+    skills: ["HTML5", "CSS3", "TailwindCSS", "JavaScript", "React.js", "Responsive UI"],
+    desc: "Craft modern, high-speed responsive user interfaces and accessible component systems using React, TailwindCSS, and modern JavaScript engineering patterns."
   },
   {
     title: "Data Analytics",
@@ -51,7 +59,7 @@ const INTERNSHIP_TRACKS = [
     desc: "Transform raw organizational data into actionable business intelligence. Learn data cleaning, exploratory analysis, automated reporting, and executive KPI dashboards."
   },
   {
-    title: "Data science",
+    title: "Data Science",
     category: "IT",
     icon: Database,
     color: "from-emerald-500 to-teal-600",

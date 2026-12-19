@@ -15,12 +15,12 @@ import {
 } from 'lucide-react';
 
 export const PRESET_INTERNSHIP_DOMAINS = [
-  'MERN stack',
-  'Full stack (DJANGO)',
-  'FULL STACK PHP',
-  'WEB DESIGN',
+  'MERN Stack',
+  'Full Stack using Python',
+  'Full Stack using PHP',
+  'Frontend Web Development',
   'Data Analytics',
-  'DATA Science',
+  'Data Science',
   'AI/ML',
   'Human Resources (HR)',
   'Marketing',
@@ -31,17 +31,17 @@ export const PRESET_INTERNSHIP_DOMAINS = [
 const resolveInitialDomain = (initialDomain, internshipTitle) => {
   if (initialDomain) return initialDomain;
   const titleLower = (internshipTitle || '').toLowerCase();
-  if (titleLower.includes('php')) return 'FULL STACK PHP';
-  if (titleLower.includes('django') || titleLower.includes('python')) return 'Full stack (DJANGO)';
+  if (titleLower.includes('php')) return 'Full Stack using PHP';
+  if (titleLower.includes('django') || titleLower.includes('python')) return 'Full Stack using Python';
   if (titleLower.includes('analytic')) return 'Data Analytics';
-  if (titleLower.includes('science')) return 'DATA Science';
+  if (titleLower.includes('science')) return 'Data Science';
   if (titleLower.includes('ai') || titleLower.includes('machine') || titleLower.includes('ml')) return 'AI/ML';
   if (titleLower.includes('human') || titleLower.includes('hr')) return 'Human Resources (HR)';
   if (titleLower.includes('digital')) return 'Digital Marketing';
   if (titleLower.includes('marketing')) return 'Marketing';
   if (titleLower.includes('finance')) return 'Finance';
-  if (titleLower.includes('design') || titleLower.includes('web') || titleLower.includes('ui')) return 'WEB DESIGN';
-  return 'MERN stack';
+  if (titleLower.includes('frontend') || titleLower.includes('design') || titleLower.includes('web') || titleLower.includes('ui')) return 'Frontend Web Development';
+  return 'MERN Stack';
 };
 
 const InternshipApplyModal = ({

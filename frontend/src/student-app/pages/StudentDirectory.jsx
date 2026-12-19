@@ -23,12 +23,12 @@ import CertificateModal from '../components/CertificateModal';
 import OfferLetterModal from '../components/OfferLetterModal';
 
 const PRESET_DOMAINS = [
-  'MERN stack', 
-  'Full stack (DJANGO)', 
-  'FULL STACK PHP', 
-  'WEB DESIGN', 
-  'Data Analytics', 
-  'DATA Science', 
+  'MERN Stack',
+  'Full Stack using Python',
+  'Full Stack using PHP',
+  'Frontend Web Development',
+  'Data Analytics',
+  'Data Science',
   'AI/ML',
   'Human Resources (HR)',
   'Marketing',
@@ -47,7 +47,7 @@ export default function StudentDirectory({ user }) {
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
-  const [selectedDomain, setSelectedDomain] = useState('MERN stack');
+  const [selectedDomain, setSelectedDomain] = useState('MERN Stack');
   const [customDomain, setCustomDomain] = useState('');
   const [selectedStudentForCertificate, setSelectedStudentForCertificate] = useState(null);
   const [selectedStudentForOfferLetter, setSelectedStudentForOfferLetter] = useState(null);
@@ -100,7 +100,7 @@ export default function StudentDirectory({ user }) {
     setFormName('');
     setFormEmail('');
     setFormPhone('');
-    setSelectedDomain('MERN stack');
+    setSelectedDomain('MERN Stack');
     setCustomDomain('');
     setFormDuration(3);
     setFormJoiningDate(new Date().toISOString().split('T')[0]);
@@ -119,7 +119,7 @@ export default function StudentDirectory({ user }) {
     setFormEmail(app.candidateEmail || '');
     setFormPhone(app.candidatePhone || '');
     const isPreset = PRESET_DOMAINS.includes(app.domain);
-    setSelectedDomain(isPreset ? app.domain : (app.domain ? 'Other' : 'MERN stack'));
+    setSelectedDomain(isPreset ? app.domain : (app.domain ? 'Other' : 'MERN Stack'));
     setCustomDomain(isPreset ? '' : app.domain || '');
     setFormDuration(app.duration ? parseInt(app.duration, 10) : 2);
     setFormJoiningDate(app.joining_date ? new Date(app.joining_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);

@@ -6,12 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { exportToExcel } from '../utils/exportToExcel';
 
 const PRESET_DOMAINS = [
-  'MERN stack', 
-  'Full stack (DJANGO)', 
-  'FULL STACK PHP', 
-  'WEB DESIGN', 
-  'Data Analytics', 
-  'DATA Science', 
+  'MERN Stack',
+  'Full Stack using Python',
+  'Full Stack using PHP',
+  'Frontend Web Development',
+  'Data Analytics',
+  'Data Science',
   'AI/ML',
   'Human Resources (HR)',
   'Marketing',
@@ -28,7 +28,7 @@ export default function Enquiries({ user }) {
   // Modal state
   const [showModal, setShowModal] = useState(false);
   const [editingEnquiry, setEditingEnquiry] = useState(null);
-  const [selectedDomain, setSelectedDomain] = useState('MERN stack');
+  const [selectedDomain, setSelectedDomain] = useState('MERN Stack');
   const [customDomain, setCustomDomain] = useState('');
 
   const fetchEnquiries = async () => {
@@ -64,7 +64,7 @@ export default function Enquiries({ user }) {
 
   const handleOpenAdd = () => {
     setEditingEnquiry(null);
-    setSelectedDomain('MERN stack');
+    setSelectedDomain('MERN Stack');
     setCustomDomain('');
     setShowModal(true);
   };
