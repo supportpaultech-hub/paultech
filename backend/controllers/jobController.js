@@ -154,7 +154,7 @@ exports.applyForJob = async (req, res) => {
     const isPaidInternship = Boolean(paymentId) || Number(registrationFee) > 0;
 
     let appType = applicationType;
-    if (appType === 'Internship' || isInternKeywords || isPaidInternship) {
+    if (appType === 'Internship' || isPaidInternship || titleLower.includes('intern')) {
       appType = 'Internship';
     } else if (jobId) {
       try {
@@ -162,13 +162,15 @@ exports.applyForJob = async (req, res) => {
         if (linkedJob && linkedJob.type === 'Internship') {
           appType = 'Internship';
         } else {
-          appType = 'Job';
+          appType = appType === 'Job' ? 'Job' : (isInternKeywords ? 'Internship' : 'Job');
         }
       } catch (e) {
-        appType = 'Job';
+        appType = appType === 'Job' ? 'Job' : (isInternKeywords ? 'Internship' : 'Job');
       }
-    } else {
+    } else if (appType === 'Job') {
       appType = 'Job';
+    } else {
+      appType = isInternKeywords ? 'Internship' : 'Job';
     }
 
     const isInternship = appType === 'Internship';
