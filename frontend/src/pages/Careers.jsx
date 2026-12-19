@@ -145,7 +145,7 @@ const Careers = () => {
       </section>
 
       {/* Main Section */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-7 sm:py-9">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
         {/* Callout Banner to Dedicated Industrial Internships */}
         <div className="mb-8 p-4 sm:p-5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
@@ -251,7 +251,7 @@ const Careers = () => {
                         {opening.requirements.slice(0, 6).map((req, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2 text-[11px] sm:text-[11.5px] text-slate-600 leading-[1.35]"
+                            className="flex items-start gap-2 text-[11px] text-slate-600 leading-[1.35]"
                           >
                             <span className="w-1.5 h-1.5 rounded-[2px] bg-orange-500/80 mt-[5px] shrink-0" />
                             <span>{req}</span>
