@@ -1,37 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import axios from 'axios';
-import { API_BASE_URL } from '../student-app/config';
-import { openRazorpayPopup } from '../utils/razorpay';
+import React, { useState } from 'react';
+import InternshipApplyModal from '../components/InternshipApplyModal';
 import { 
-  GraduationCap, 
   Briefcase, 
-  MapPin, 
-  Clock, 
   DollarSign, 
-  CheckCircle2, 
   Send, 
-  Mail, 
   Sparkles,
-  FileText,
   Upload,
-  X,
-  ShieldCheck,
-  AlertCircle,
   Code2,
   Terminal,
-  Cpu,
-  Smartphone,
   Layers,
   Award,
   Users,
   ChevronRight,
-  BookOpen,
   BarChart3,
-  Database,
-  CreditCard
+  Database
 } from 'lucide-react';
-import { CardGridSkeleton } from '../components/SkeletonLoader';
 
 const INTERNSHIP_TRACKS = [
   // IT TRACKS
@@ -127,159 +110,19 @@ const UNIVERSITY_PARTNERS = [
   "St. Xavier's College, Dumka"
 ];
 
-const PRESET_DOMAINS = [
-  'MERN stack', 
-  'Full stack (DJANGO)', 
-  'FULL STACK PHP', 
-  'WEB DESIGN', 
-  'Data Analytics', 
-  'DATA Science', 
-  'AI/ML',
-  'Human Resources (HR)',
-  'Marketing',
-  'Digital Marketing',
-  'Finance'
-];
-
 const Internships = () => {
   // Modal State
   const [selectedInternship, setSelectedInternship] = useState(null);
-  const [candidateName, setCandidateName] = useState('');
-  const [candidateEmail, setCandidateEmail] = useState('');
-  const [candidatePhone, setCandidatePhone] = useState('');
   const [trainingMode, setTrainingMode] = useState('Offline');
-  const [domain, setDomain] = useState('MERN stack');
-  const [duration, setDuration] = useState('2');
-  const [joiningDate, setJoiningDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [collegeName, setCollegeName] = useState('');
-  const [degreeBranch, setDegreeBranch] = useState('');
-  const [passingYear, setPassingYear] = useState('2025');
-  const [coverNote, setCoverNote] = useState('');
-  const [resumeFile, setResumeFile] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
   const handleOpenApplyModal = (internship, initialMode = 'Offline') => {
     setSelectedInternship(internship);
-    setCandidateName('');
-    setCandidateEmail('');
-    setCandidatePhone('');
     setTrainingMode(initialMode || 'Offline');
-    setCollegeName('');
-    setDegreeBranch('');
-    setPassingYear('2025');
-    setCoverNote('');
-    setResumeFile(null);
-    setSubmitSuccess(false);
-    setErrorMsg('');
-
-    // Preselect domain matching internship title
-    const titleLower = (internship?.title || '').toLowerCase();
-    let matchedDomain = 'MERN stack';
-    if (titleLower.includes('php')) matchedDomain = 'FULL STACK PHP';
-    else if (titleLower.includes('django') || titleLower.includes('python')) matchedDomain = 'Full stack (DJANGO)';
-    else if (titleLower.includes('analytic')) matchedDomain = 'Data Analytics';
-    else if (titleLower.includes('science')) matchedDomain = 'DATA Science';
-    else if (titleLower.includes('ai') || titleLower.includes('machine') || titleLower.includes('ml')) matchedDomain = 'AI/ML';
-    else if (titleLower.includes('human') || titleLower.includes('hr')) matchedDomain = 'Human Resources (HR)';
-    else if (titleLower.includes('digital')) matchedDomain = 'Digital Marketing';
-    else if (titleLower.includes('marketing')) matchedDomain = 'Marketing';
-    else if (titleLower.includes('finance')) matchedDomain = 'Finance';
-    else if (titleLower.includes('design') || titleLower.includes('web') || titleLower.includes('ui')) matchedDomain = 'WEB DESIGN';
-    setDomain(matchedDomain);
-    setDuration('2');
-    setJoiningDate(new Date().toISOString().split('T')[0]);
   };
-
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [lastPaymentInfo, setLastPaymentInfo] = useState(null);
 
   const handleCloseModal = () => {
     setSelectedInternship(null);
-    setSubmitSuccess(false);
-    setErrorMsg('');
-  };
-
-  const handleApplySubmit = (e) => {
-    e.preventDefault();
-    setErrorMsg('');
-
-    if (!candidateName || !candidateEmail || !candidatePhone) {
-      setErrorMsg('Please fill in your name, email, and phone number.');
-      return;
-    }
-
-    if (!resumeFile) {
-      setErrorMsg('Resume upload is mandatory. Please attach your PDF or DOC resume file.');
-      return;
-    }
-
-    setSubmitting(true);
-
-    openRazorpayPopup({
-      amount: 1000,
-      title: `${selectedInternship?.title || domain} Internship Registration`,
-      candidateName,
-      candidateEmail,
-      candidatePhone,
-      onSuccess: (paymentInfo) => {
-        handlePaymentSuccess(paymentInfo);
-      },
-      onFailure: (errText) => {
-        setSubmitting(false);
-        setErrorMsg(errText || 'Payment failed. Please try again.');
-      },
-      onDismiss: () => {
-        setSubmitting(false);
-      }
-    });
-  };
-
-  const handlePaymentSuccess = async (paymentInfo) => {
-    try {
-      setSubmitting(true);
-      const formData = new FormData();
-      if (selectedInternship && selectedInternship._id) {
-        formData.append('jobId', selectedInternship._id);
-      }
-      formData.append('applicationType', 'Internship');
-      formData.append('jobTitle', selectedInternship ? selectedInternship.title : 'General Industrial Internship');
-      formData.append('candidateName', candidateName);
-      formData.append('candidateEmail', candidateEmail);
-      formData.append('candidatePhone', candidatePhone);
-      formData.append('mode', trainingMode);
-      formData.append('domain', domain);
-      formData.append('duration', duration);
-      formData.append('joining_date', joiningDate);
-      formData.append('college', collegeName);
-      formData.append('branch', degreeBranch);
-      formData.append('graduationYear', passingYear);
-      formData.append('experience', `College Student - ${degreeBranch ? degreeBranch + ', ' : ''}${collegeName || 'Fresher'} (Batch: ${passingYear})`);
-      
-      const combinedNotes = `College: ${collegeName || 'N/A'}\nBranch: ${degreeBranch || 'N/A'}\nGraduation Year: ${passingYear}\nDomain: ${domain}\nDuration: ${duration} Months\nJoining Date: ${joiningDate}\n\nPayment Ref: ${paymentInfo.paymentId}\nPayment Method: ${paymentInfo.paymentMethod}\nRegistration Fee Paid: ₹${paymentInfo.amount}\n\nStudent Message:\n${coverNote}`;
-      formData.append('coverNote', combinedNotes);
-      formData.append('resume', resumeFile);
-
-      // Payment fields for backend schema
-      formData.append('registrationFee', '1000');
-      formData.append('paymentStatus', 'Completed');
-      formData.append('paymentId', paymentInfo.paymentId);
-      formData.append('paymentMethod', paymentInfo.paymentMethod);
-
-      await axios.post(`${API_BASE_URL}/api/jobs/apply`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      setLastPaymentInfo(paymentInfo);
-      setSubmitSuccess(true);
-    } catch (err) {
-      console.error('Error submitting internship application after payment:', err);
-      setErrorMsg(err.response?.data?.error || 'Payment was completed, but failed to save application. Please contact support.');
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   return (
@@ -526,320 +369,13 @@ const Internships = () => {
       </section>
 
       {/* APPLICATION MODAL */}
-      {selectedInternship && createPortal(
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in"
-          style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-          onClick={handleCloseModal}
-        >
-          <div 
-            className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-100 relative my-auto max-h-[95vh] overflow-y-auto" 
-            onClick={e => e.stopPropagation()}
-          >
-            <button
-              onClick={handleCloseModal}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {submitSuccess ? (
-              <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto border border-emerald-200">
-                  <ShieldCheck className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900">Application & Payment Successful!</h3>
-                <p className="text-slate-600 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
-                  Thank you <strong className="text-slate-900">{candidateName}</strong>! Your application for <strong className="text-slate-900">{selectedInternship?.title}</strong> and registration fee of <strong className="text-orange-600 font-bold">₹1,000</strong> have been confirmed.
-                </p>
-
-                {lastPaymentInfo && (
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl max-w-md mx-auto text-left text-xs space-y-1 shadow-xs">
-                    <div className="flex justify-between border-b border-slate-200/60 pb-1">
-                      <span className="text-slate-500 font-medium">Transaction ID:</span>
-                      <span className="font-mono font-bold text-slate-900">{lastPaymentInfo.paymentId}</span>
-                    </div>
-                    <div className="flex justify-between border-b border-slate-200/60 pb-1">
-                      <span className="text-slate-500 font-medium">Amount Paid:</span>
-                      <span className="font-bold text-emerald-600">₹{lastPaymentInfo.amount} INR</span>
-                    </div>
-                    <div className="flex justify-between border-b border-slate-200/60 pb-1">
-                      <span className="text-slate-500 font-medium">Payment Mode:</span>
-                      <span className="font-bold text-slate-700">{lastPaymentInfo.paymentMethod}</span>
-                    </div>
-                    <div className="flex justify-between pt-0.5">
-                      <span className="text-slate-500 font-medium">Status:</span>
-                      <span className="inline-flex items-center gap-1 font-bold text-emerald-600"><CheckCircle2 className="w-3.5 h-3.5" /> Verified & Paid</span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-2">
-                  <button
-                    onClick={handleCloseModal}
-                    className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-md"
-                  >
-                    Done & Return
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleApplySubmit} className="space-y-3">
-                {/* Clean Compact Header */}
-                <div className="pr-6">
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                    Apply for {selectedInternship.title}
-                  </h3>
-                </div>
-
-                {/* Price Bar */}
-                <div className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-50/80 via-amber-50/40 to-slate-50 border border-orange-200/80 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-slate-700 font-bold">Registration Fee:</span>
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-sm shadow-xs border border-orange-400">
-                      ₹1,000 <span className="text-[10px] font-bold text-orange-100">INR</span>
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-600 font-semibold bg-white/90 px-2.5 py-1 rounded-md border border-slate-200/70 shadow-2xs hidden sm:block">
-                    Includes seat reservation, training & offer letter
-                  </div>
-                </div>
-
-                {errorMsg && (
-                  <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs font-semibold text-rose-700 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-
-                {/* 2-Column Grid Layout for Form Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                  {/* Full Name */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Rahul Sharma"
-                      value={candidateName}
-                      onChange={e => setCandidateName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                    />
-                  </div>
-
-                  {/* Phone / WhatsApp */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Phone / WhatsApp *</label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. +91 9876543210"
-                      value={candidatePhone}
-                      onChange={e => setCandidatePhone(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Email Address *</label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="e.g. rahul@gmail.com"
-                      value={candidateEmail}
-                      onChange={e => setCandidateEmail(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                    />
-                  </div>
-
-                  {/* Domain Selector */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Internship Domain *</label>
-                    <select
-                      value={domain}
-                      onChange={e => setDomain(e.target.value)}
-                      required
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium text-slate-800"
-                    >
-                      {PRESET_DOMAINS.map(d => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Mode Selector */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Internship Mode *</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setTrainingMode('Offline')}
-                        className={`py-1.5 px-2 rounded-lg border text-center transition-all text-xs font-semibold ${
-                          trainingMode === 'Offline'
-                            ? 'border-orange-500 bg-orange-50 text-orange-800 shadow-xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        🏢 Offline (Jamshedpur)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTrainingMode('Online')}
-                        className={`py-1.5 px-2 rounded-lg border text-center transition-all text-xs font-semibold ${
-                          trainingMode === 'Online'
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-800 shadow-xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                        }`}
-                      >
-                        🌐 Online (Remote)
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Duration & Joining Date */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-0.5">Duration *</label>
-                      <select
-                        value={duration}
-                        onChange={e => setDuration(e.target.value)}
-                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 font-medium"
-                      >
-                        <option value="1">1 Month</option>
-                        <option value="2">2 Months</option>
-                        <option value="3">3 Months</option>
-                        <option value="6">6 Months</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-0.5">Joining Date *</label>
-                      <input
-                        type="date"
-                        required
-                        value={joiningDate}
-                        onChange={e => setJoiningDate(e.target.value)}
-                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 font-medium"
-                      />
-                    </div>
-                  </div>
-
-                  {/* College / University */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">College / University</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. NSU Jamshedpur"
-                      value={collegeName}
-                      onChange={e => setCollegeName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                    />
-                  </div>
-
-                  {/* Degree & Branch */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Degree & Branch</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. B.Tech CSE / BCA"
-                      value={degreeBranch}
-                      onChange={e => setDegreeBranch(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                    />
-                  </div>
-
-                  {/* Graduation Year */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Graduation Year / Batch</label>
-                    <select
-                      value={passingYear}
-                      onChange={e => setPassingYear(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 font-medium"
-                    >
-                      <option value="2025">2025 Passing Out</option>
-                      <option value="2026">2026 Passing Out</option>
-                      <option value="2027">2027 Passing Out</option>
-                      <option value="2028">2028 Passing Out</option>
-                      <option value="Recent Graduate">Recent Graduate</option>
-                    </select>
-                  </div>
-
-                  {/* Resume Upload */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-0.5">Upload Resume (PDF / DOC) *</label>
-                    <div className="relative">
-                      <input
-                        type="file"
-                        id="intern-resume-input"
-                        accept=".pdf,.doc,.docx"
-                        required
-                        onChange={e => {
-                          if (e.target.files && e.target.files[0]) {
-                            setResumeFile(e.target.files[0]);
-                          }
-                        }}
-                        className="hidden"
-                      />
-                      <label
-                        htmlFor="intern-resume-input"
-                        className={`flex items-center gap-2 px-3 py-1.5 border border-dashed rounded-lg cursor-pointer transition-all ${
-                          resumeFile
-                            ? 'border-emerald-400 bg-emerald-50/60'
-                            : 'border-slate-300 hover:border-orange-400 bg-slate-50'
-                        }`}
-                      >
-                        {resumeFile ? (
-                          <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-semibold truncate">
-                            <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
-                            <span className="truncate max-w-[160px]">{resumeFile.name}</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2 text-slate-600 text-xs font-medium">
-                            <Upload className="w-4 h-4 text-slate-400 shrink-0" />
-                            <span>Attach PDF / DOC resume</span>
-                          </div>
-                        )}
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Optional Note */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-0.5">GitHub / Portfolio or Note (Optional)</label>
-                  <input
-                    type="text"
-                    placeholder="GitHub URL, notable projects, or career goals..."
-                    value={coverNote}
-                    onChange={e => setCoverNote(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-orange-500 focus:bg-white"
-                  />
-                </div>
-
-                {/* Submit Action */}
-                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={handleCloseModal}
-                    className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 disabled:opacity-50 flex items-center gap-2 transition-all active:scale-[0.98]"
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    <span>{submitting ? 'Processing...' : 'Pay ₹1,000 & Apply Now'}</span>
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>,
-        document.body
-      )}
+      <InternshipApplyModal
+        isOpen={Boolean(selectedInternship)}
+        onClose={handleCloseModal}
+        initialMode={trainingMode}
+        internshipTitle={selectedInternship?.title || ''}
+        jobId={selectedInternship?._id || null}
+      />
 
     </div>
   );

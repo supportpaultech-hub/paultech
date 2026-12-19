@@ -134,6 +134,7 @@ exports.applyForJob = async (req, res) => {
       branch, 
       graduationYear, 
       experience, 
+      technicalSkills,
       coverNote,
       mode,
       registrationFee,
@@ -144,10 +145,6 @@ exports.applyForJob = async (req, res) => {
 
     if (!candidateName || !candidateEmail || !candidatePhone || !jobTitle) {
       return res.status(400).json({ error: 'Candidate name, email, phone, and job title are required.' });
-    }
-
-    if (!req.file) {
-      return res.status(400).json({ error: 'Resume upload is compulsory. Please attach your PDF/DOC resume.' });
     }
 
     // Bulletproof determination of application type ('Job' vs 'Internship')
@@ -176,13 +173,17 @@ exports.applyForJob = async (req, res) => {
 
     const isInternship = appType === 'Internship';
 
-    // Default to local path as primary backup
-    let resumePath = `/uploads/${req.file.filename}`;
+    if (!isInternship && !req.file) {
+      return res.status(400).json({ error: 'Resume upload is compulsory. Please attach your PDF/DOC resume.' });
+    }
 
-    // Try Cloudinary upload
-    const cloudUrl = await uploadResumeToCloudinary(req.file.path);
-    if (cloudUrl) {
-      resumePath = cloudUrl;
+    let resumePath = '';
+    if (req.file) {
+      resumePath = `/uploads/${req.file.filename}`;
+      const cloudUrl = await uploadResumeToCloudinary(req.file.path);
+      if (cloudUrl) {
+        resumePath = cloudUrl;
+      }
     }
 
     const applicationMode = (mode === 'Online' || mode === 'online') ? 'Online' : 'Offline';
@@ -202,23 +203,26 @@ exports.applyForJob = async (req, res) => {
       branch: branch || '',
       graduationYear: graduationYear || '',
       experience: experience || (isInternship ? 'College Student' : 'Fresher'),
+      technicalSkills: technicalSkills || '',
       coverNote: coverNote || '',
       resumeUrl: resumePath,
       localResumePath: req.file ? `/uploads/${req.file.filename}` : '',
       registrationFee: isInternship ? (registrationFee !== undefined ? parseInt(registrationFee, 10) : 1000) : 0,
       paymentStatus: isInternship ? (paymentStatus || 'Completed') : (paymentStatus || 'Exempted'),
       paymentId: isInternship ? (paymentId || '') : '',
-      paymentMethod: isInternship ? (paymentMethod || 'UPI / Online Gateway') : (paymentMethod || 'Direct Application'),
+      paymentMethod: isInternship ? (paymentMethod || 'UPI QR Scanner') : (paymentMethod || 'Direct Application'),
       status: 'Pending'
     });
 
     await newApplication.save();
 
-    // Persist resume binary permanently in MongoDB (survives container restarts & avoids Cloudinary ACL issues)
-    await saveResumeBufferToMongo({
-      file: req.file,
-      applicationId: newApplication._id
-    });
+    if (req.file) {
+      // Persist resume binary permanently in MongoDB (survives container restarts & avoids Cloudinary ACL issues)
+      await saveResumeBufferToMongo({
+        file: req.file,
+        applicationId: newApplication._id
+      });
+    }
 
     // Send Payment Receipt email (only for internships with paid registration fee)
     try {

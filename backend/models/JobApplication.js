@@ -64,13 +64,17 @@ const jobApplicationSchema = new mongoose.Schema({
     type: String,
     default: 'Fresher'
   },
+  technicalSkills: {
+    type: String,
+    default: ''
+  },
   coverNote: {
     type: String,
     default: ''
   },
   resumeUrl: {
     type: String,
-    required: true
+    default: ''
   },
   localResumePath: {
     type: String,

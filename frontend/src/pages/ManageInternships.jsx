@@ -75,9 +75,10 @@ const ManageInternships = () => {
       { label: 'Mode', key: 'mode' },
       { label: 'Joining Date', key: 'joining_date' },
       { label: 'Duration (Months)', key: 'duration' },
-      { label: 'College', key: 'college' },
-      { label: 'Branch', key: 'branch' },
-      { label: 'Graduation Year', key: 'graduationYear' },
+      { label: 'University / College', key: 'college' },
+      { label: 'Highest Qualification', key: 'branch' },
+      { label: 'Technical Skills', key: 'technicalSkills' },
+      { label: 'Transaction ID', key: 'paymentId' },
       { label: 'Status', key: 'status' }
     ];
     exportToExcel(filteredApps, cols, 'Student_Internship_Applications');
@@ -263,13 +264,21 @@ const ManageInternships = () => {
                   )}
                 </div>
 
-                {/* College / Academic Details */}
-                {(app.college || app.branch || app.graduationYear) && (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium pt-1">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span>{app.college || 'College not specified'}</span>
-                    {app.branch && <span>• {app.branch}</span>}
-                    {app.graduationYear && <span className="text-slate-400">(Passing: {app.graduationYear})</span>}
+                {/* College / Academic & Payment Details */}
+                {(app.college || app.branch || app.paymentId) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 font-medium pt-1">
+                    {(app.college || app.branch) && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{app.college || 'University not specified'}</span>
+                        {app.branch && <span>• {app.branch}</span>}
+                      </span>
+                    )}
+                    {app.paymentId && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-semibold">
+                        Txn ID: {app.paymentId}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -342,12 +351,17 @@ const ManageInternships = () => {
                 </div>
               </div>
 
-              {(selectedApp.college || selectedApp.branch || selectedApp.graduationYear) && (
+              {(selectedApp.college || selectedApp.branch || selectedApp.technicalSkills || selectedApp.paymentId) && (
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/60 text-xs text-slate-600 space-y-1">
-                  <div className="font-bold text-slate-800">Academic Background:</div>
-                  <div><strong>College:</strong> {selectedApp.college || 'N/A'}</div>
-                  <div><strong>Branch:</strong> {selectedApp.branch || 'N/A'}</div>
-                  <div><strong>Graduation Year:</strong> {selectedApp.graduationYear || 'N/A'}</div>
+                  <div className="font-bold text-slate-800">Academic & Payment Details:</div>
+                  <div><strong>University Name:</strong> {selectedApp.college || 'N/A'}</div>
+                  <div><strong>Highest Qualification:</strong> {selectedApp.branch || 'N/A'}</div>
+                  {selectedApp.technicalSkills && (
+                    <div><strong>Technical Skills:</strong> {selectedApp.technicalSkills}</div>
+                  )}
+                  {selectedApp.paymentId && (
+                    <div><strong>Transaction ID:</strong> <span className="font-mono font-bold text-emerald-700">{selectedApp.paymentId}</span></div>
+                  )}
                 </div>
               )}
 
