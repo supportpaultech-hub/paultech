@@ -108,7 +108,7 @@ const registerEmployee = async (req, res) => {
 
 const getEmployees = async (req, res) => {
   try {
-    const employees = await User.find({ role: 'EMPLOYEE' }).select('-password_hash').sort({ createdAt: -1 }).lean();
+    const employees = await User.find({ role: 'EMPLOYEE' }).select('-password_hash').sort({ createdAt: 1, _id: 1 }).lean();
     res.json(employees);
   } catch (err) {
     console.error(err);
