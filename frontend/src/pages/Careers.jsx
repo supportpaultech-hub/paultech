@@ -141,7 +141,7 @@ const Careers = () => {
       </section>
 
       {/* Main Section */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Callout Banner to Dedicated Industrial Internships */}
         <div className="mb-8 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-orange-50 via-amber-50 to-emerald-50 border border-orange-200/80 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -184,7 +184,7 @@ const Careers = () => {
 
         {/* Openings Grid */}
         {loading ? (
-          <CardGridSkeleton count={4} />
+          <CardGridSkeleton count={6} />
         ) : fullTimeJobs.length === 0 ? (
           <div className="bg-slate-50 rounded-3xl p-8 sm:p-12 text-center border border-slate-200/80">
             <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -196,11 +196,11 @@ const Careers = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
             {fullTimeJobs.map((opening) => (
               <div
                 key={opening._id}
-                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-5 group hover:border-orange-500/30"
+                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-4 group hover:border-orange-500/30"
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-3">
@@ -213,21 +213,21 @@ const Careers = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-orange-500 transition-colors">
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-orange-500 transition-colors">
                     {opening.title}
                   </h3>
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
                     <span className="flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-orange-500" />
+                      <MapPin className="w-3.5 h-3.5 text-orange-500" />
                       {opening.location}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-orange-500" />
+                      <Clock className="w-3.5 h-3.5 text-orange-500" />
                       {opening.experience}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <DollarSign className="w-4 h-4 text-orange-500" />
+                      <DollarSign className="w-3.5 h-3.5 text-orange-500" />
                       {opening.salary}
                     </span>
                   </div>
@@ -238,10 +238,10 @@ const Careers = () => {
 
                   {opening.requirements && opening.requirements.length > 0 && (
                     <div className="pt-2">
-                      <p className="text-xs font-bold text-slate-700 mb-1.5">Requirements & Qualifications:</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
-                        {opening.requirements.map((req, idx) => (
-                          <div key={idx} className="flex items-start gap-1.5 text-xs text-slate-600">
+                      <p className="text-xs font-bold text-slate-700 mb-2">Requirements & Qualifications:</p>
+                      <div className="space-y-1.5">
+                        {opening.requirements.slice(0, 6).map((req, idx) => (
+                          <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 leading-snug">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                             <span>{req}</span>
                           </div>
@@ -254,7 +254,7 @@ const Careers = () => {
                 <div className="w-full pt-4 border-t border-slate-100 mt-auto">
                   <button
                     onClick={() => handleOpenApplyModal(opening)}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.01] active:scale-[0.98] text-sm whitespace-nowrap"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.01] active:scale-[0.98] text-sm whitespace-nowrap"
                   >
                     <span>Apply for Position</span>
                     <Send className="w-4 h-4" />
