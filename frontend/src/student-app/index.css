@@ -1,15 +1,15 @@
 :root {
-  /* Clean Light Theme Colors */
-  --bg-primary: #eaeff5;
+  /* Clean Executive Light Theme Colors */
+  --bg-primary: #f5f6f3;
   --bg-secondary: #ffffff;
   --bg-card: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #64748b;
-  --accent-primary: #f97316;
-  --accent-hover: #ea580c;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+  --accent-primary: #0f766e;
+  --accent-hover: #115e59;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
   --border-color: #e2e8f0;
 
   /* Layout & Crisp Shadows */
@@ -325,20 +325,21 @@ body.dark-mode {
   bottom: 0;
   height: 100vh;
   width: 260px;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border-color);
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.03);
-  padding: 1.5rem 1.25rem;
+  background: #091e1a;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 24px rgba(2, 6, 23, 0.14);
+  padding: 1.25rem 0.9rem;
   display: flex;
   flex-direction: column;
   z-index: 100;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  color: #e2e8f0;
 }
 
 .sidebar-nav {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-color) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -346,7 +347,7 @@ body.dark-mode {
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb {
-  background: var(--border-color);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 4px;
 }
 
@@ -511,18 +512,18 @@ body.dark-mode {
     position: absolute;
     top: 1rem !important;
     right: 1rem !important;
-    background: #f1f5f9;
-    border: none;
-    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
     width: 28px !important;
     height: 28px !important;
     cursor: pointer;
-    color: var(--text-secondary);
+    color: #e2e8f0;
     transition: background 0.2s;
   }
 
   .sidebar-close-btn:hover {
-    background: #e2e8f0;
+    background: rgba(255, 255, 255, 0.18);
   }
 
   /* Show Mobile Header */
