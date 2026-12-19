@@ -17,8 +17,11 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const role = localStorage.getItem('role');
-    if (token && role) {
+    if (token && (role === 'STUDENT_ADMIN' || role === 'DEVELOPER')) {
       setUser({ token, role });
+    } else if (token || role) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
     }
   }, []);
 

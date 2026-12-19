@@ -19,9 +19,20 @@ const DashboardLayout = ({ role = 'admin' }) => {
     localStorage.removeItem('employeeToken');
   }, []);
 
-  const [isAdminAuth, setIsAdminAuth] = useState(() => {
-    return sessionStorage.getItem('adminToken') || sessionStorage.getItem('adminAuthenticated') === 'true';
-  });
+  const checkAdminAuth = () => {
+    const hasToken = sessionStorage.getItem('adminToken') || sessionStorage.getItem('adminAuthenticated') === 'true';
+    if (!hasToken) return false;
+    const userStr = sessionStorage.getItem('user');
+    if (!userStr) return false;
+    try {
+      const user = JSON.parse(userStr);
+      return Boolean(user && user.role === 'ADMIN');
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const [isAdminAuth, setIsAdminAuth] = useState(checkAdminAuth);
 
   const checkEmployeeAuth = () => {
     if (sessionStorage.getItem('employeeToken')) return true;
@@ -70,7 +81,7 @@ const DashboardLayout = ({ role = 'admin' }) => {
   };
 
   if (role === 'admin') {
-    const isAuth = sessionStorage.getItem('adminToken') || sessionStorage.getItem('adminAuthenticated') === 'true';
+    const isAuth = checkAdminAuth();
     if (!isAuth && !isAdminAuth) {
       return (
         <Suspense fallback={<DashboardSkeleton />}>

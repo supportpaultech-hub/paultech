@@ -82,7 +82,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
           />
         </div>
         <div className="badge badge-domain" style={{ marginTop: '0.75rem', textTransform: 'none', width: '100%', justifyContent: 'center' }}>
-          {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') ? 'Mrs. Daljeet Paul' : user.role}
+          {user.role === 'STUDENT_ADMIN' ? 'Mrs. Daljeet Paul' : user.role}
         </div>
       </div>
       

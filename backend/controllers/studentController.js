@@ -17,7 +17,7 @@ const getAllStudents = async (req, res) => {
   }
 };
 
-const isStudentPortalAdmin = (role) => role === 'ADMIN' || role === 'STUDENT_ADMIN';
+const isStudentPortalAdmin = (role) => role === 'STUDENT_ADMIN';
 
 // Add a new student (Admin only)
 const addStudent = async (req, res) => {

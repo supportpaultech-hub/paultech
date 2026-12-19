@@ -18,8 +18,13 @@ export default function Login({ onLogin }) {
       const res = await axios.post(`${API_BASE_URL}/api/auth/login`, {
         username: username.trim(),
         password,
-        allowedRoles: ['ADMIN', 'STUDENT_ADMIN', 'DEVELOPER']
+        allowedRoles: ['STUDENT_ADMIN', 'DEVELOPER']
       });
+      if (!['STUDENT_ADMIN', 'DEVELOPER'].includes(res.data.role)) {
+        setError('Access denied. Only Student Admin or Developer accounts can sign in here.');
+        setIsLoading(false);
+        return;
+      }
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('role', res.data.role);
       onLogin({ token: res.data.token, role: res.data.role });

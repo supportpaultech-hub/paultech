@@ -22,7 +22,7 @@ const addEnquiry = async (req, res) => {
   }
 };
 
-const isStudentPortalAdmin = (role) => role === 'ADMIN' || role === 'STUDENT_ADMIN';
+const isStudentPortalAdmin = (role) => role === 'STUDENT_ADMIN';
 
 // Update an enquiry (Admin only)
 const updateEnquiry = async (req, res) => {
