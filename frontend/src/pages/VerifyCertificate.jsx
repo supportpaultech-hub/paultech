@@ -41,7 +41,7 @@ const VerifyCertificate = () => {
       if (q.trim().toUpperCase() === 'PSS/2026/001') {
         setVerifiedCert({
           candidateName: 'GANESH KUMAR',
-          domain: 'MERN STACK',
+          domain: 'MERN Stack',
           startDate: '2026-09-04',
           endDate: '2026-11-04',
           certificateNo: 'PSS/2026/001',
