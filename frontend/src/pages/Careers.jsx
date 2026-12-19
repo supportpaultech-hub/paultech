@@ -9,16 +9,17 @@ import {
   GraduationCap, 
   MapPin, 
   Clock, 
-  DollarSign, 
   CheckCircle2, 
   Send, 
   Mail, 
-  Sparkles,
+  ArrowRight,
   FileText,
   Upload,
   X,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { CardGridSkeleton } from '../components/SkeletonLoader';
 
@@ -28,6 +29,7 @@ const Careers = () => {
 
   // Application Modal State
   const [selectedJob, setSelectedJob] = useState(null);
+  const [showJobDetailsInModal, setShowJobDetailsInModal] = useState(false);
   const [candidateName, setCandidateName] = useState('');
   const [candidateEmail, setCandidateEmail] = useState('');
   const [candidatePhone, setCandidatePhone] = useState('');
@@ -54,8 +56,9 @@ const Careers = () => {
     }
   };
 
-  const handleOpenApplyModal = (job) => {
+  const handleOpenApplyModal = (job, showDetails = false) => {
     setSelectedJob(job);
+    setShowJobDetailsInModal(Boolean(showDetails && job?._id));
     setCandidateName('');
     setCandidateEmail('');
     setCandidatePhone('');
@@ -68,6 +71,7 @@ const Careers = () => {
 
   const handleCloseModal = () => {
     setSelectedJob(null);
+    setShowJobDetailsInModal(false);
     setSubmitSuccess(false);
     setErrorMsg('');
   };
@@ -141,43 +145,47 @@ const Careers = () => {
       </section>
 
       {/* Main Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         {/* Callout Banner to Dedicated Industrial Internships */}
-        <div className="mb-8 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-orange-50 via-amber-50 to-emerald-50 border border-orange-200/80 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/20">
-              <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
+        <div className="mb-8 p-4 sm:p-5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-slate-900 text-orange-400 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold uppercase tracking-wider mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-600 mb-0.5">
                 For Students & Freshers
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              </p>
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
                 Looking for Industrial Internships & Live Projects?
               </h3>
-              <p className="text-slate-600 text-xs sm:text-sm mt-0.5">
-                Work on live enterprise codebases, get 1-on-1 mentorship, earn ISO verified credentials, and secure Pre-Placement Offers (PPOs).
+              <p className="text-slate-500 text-xs sm:text-[13px] mt-0.5">
+                Work on live client codebases with 1-on-1 mentorship, ISO-verified credentials, and Pre-Placement Offers (PPOs).
               </p>
             </div>
           </div>
           <Link
             to="/internships"
-            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-md hover:scale-105"
+            className="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-orange-600 text-white font-semibold px-4 py-2.5 rounded-lg text-xs sm:text-sm transition-colors"
           >
             <span>Explore Internships</span>
-            <Sparkles className="w-3.5 h-3.5 text-orange-400" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
         {/* Section Heading */}
-        <div className="mb-6 sm:mb-8 flex items-center justify-between">
+        <div className="mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Briefcase className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500" />
-              Full-Time Career Openings ({fullTimeJobs.length})
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                Full-Time Career Openings
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-700">
+                {fullTimeJobs.length}
+              </span>
+            </div>
             <p className="text-slate-500 text-xs sm:text-sm mt-1">
-              Explore competitive engineering and management positions at PaulTech Software Services.
+              Open engineering and operational positions at PaulTech Software Services.
             </p>
           </div>
         </div>
@@ -186,97 +194,111 @@ const Careers = () => {
         {loading ? (
           <CardGridSkeleton count={6} />
         ) : fullTimeJobs.length === 0 ? (
-          <div className="bg-slate-50 rounded-3xl p-8 sm:p-12 text-center border border-slate-200/80">
-            <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base sm:text-lg font-bold text-slate-700">
-              No Active Full-Time Openings Available Right Now
+          <div className="bg-white rounded-xl p-8 sm:p-12 text-center border border-slate-200">
+            <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-slate-800">
+              No Active Full-Time Openings Right Now
             </h3>
-            <p className="text-slate-500 text-xs sm:text-sm max-w-md mx-auto mt-2 break-all">
-              Check back soon or submit your general resume below for future openings.
+            <p className="text-slate-500 text-xs sm:text-sm max-w-md mx-auto mt-1.5">
+              Check back soon or submit your general resume below for upcoming roles.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {fullTimeJobs.map((opening) => (
-              <div
+              <article
                 key={opening._id}
-                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-4 group hover:border-orange-500/30"
+                className="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:shadow-md group"
               >
-                <div className="space-y-3 flex-1">
-                  <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 border border-orange-200">
-                      <Briefcase className="w-3.5 h-3.5" />
-                      Full-Time Role
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                      Full-Time
                     </span>
-                    <span className="text-xs text-slate-400 font-medium">
-                      Posted recently
+                    <span className="inline-flex items-center gap-1 text-slate-500 font-medium truncate">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      {opening.location}
                     </span>
                   </div>
 
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-orange-500 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-900 mt-3 leading-snug group-hover:text-orange-600 transition-colors">
                     {opening.title}
                   </h3>
 
-                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-orange-500" />
-                      {opening.location}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-orange-500" />
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 font-medium mt-1.5">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
                       {opening.experience}
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <DollarSign className="w-3.5 h-3.5 text-orange-500" />
-                      {opening.salary}
-                    </span>
+                    <span className="text-slate-300">•</span>
+                    <span>{opening.salary}</span>
                   </div>
 
-                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-light pt-1">
+                  <p className="text-[13px] text-slate-600 leading-relaxed mt-3 line-clamp-2">
                     {opening.description}
                   </p>
 
                   {opening.requirements && opening.requirements.length > 0 && (
-                    <div className="pt-2">
-                      <p className="text-xs font-bold text-slate-700 mb-2">Requirements & Qualifications:</p>
-                      <div className="space-y-1.5">
+                    <div className="mt-3.5 pt-3 border-t border-slate-100">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                        Key Requirements
+                      </p>
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
                         {opening.requirements.slice(0, 6).map((req, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs text-slate-600 leading-snug">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                            <span>{req}</span>
-                          </div>
+                          <li
+                            key={idx}
+                            title={req}
+                            className="flex items-start gap-1.5 text-xs text-slate-600"
+                          >
+                            <span className="w-1 h-1 rounded-full bg-orange-500 mt-1.5 shrink-0" />
+                            <span className="line-clamp-1">{req}</span>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     </div>
                   )}
                 </div>
 
-                <div className="w-full pt-4 border-t border-slate-100 mt-auto">
+                <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
                   <button
-                    onClick={() => handleOpenApplyModal(opening)}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-2.5 sm:py-3 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.01] active:scale-[0.98] text-sm whitespace-nowrap"
+                    type="button"
+                    onClick={() => handleOpenApplyModal(opening, true)}
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
                   >
-                    <span>Apply for Position</span>
-                    <Send className="w-4 h-4" />
+                    View Details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenApplyModal(opening, false)}
+                    className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-orange-600 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors whitespace-nowrap"
+                  >
+                    <span>Apply Now</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
 
         {/* General Resume Box */}
-        <div className="mt-12 sm:mt-16 bg-slate-900 text-white rounded-2xl sm:rounded-3xl p-6 sm:p-12 text-center relative overflow-hidden border border-white/10 shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 blur-[100px] rounded-full pointer-events-none"></div>
-          
-          <Mail className="w-10 h-10 sm:w-12 sm:h-12 text-orange-400 mx-auto mb-4" />
-          <h3 className="text-xl sm:text-3xl font-bold mb-3">Don't See a Fitting Role Right Now?</h3>
-          <p className="text-slate-400 text-xs sm:text-base max-w-xl mx-auto font-light leading-relaxed mb-6">
-            We are always expanding. Send your updated resume to our HR talent acquisition team or submit a general application.
-          </p>
+        <div className="mt-10 sm:mt-12 bg-slate-900 text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 border border-slate-800">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-lg bg-slate-800 text-orange-400 flex items-center justify-center shrink-0">
+              <Mail className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-bold">Don't See a Fitting Role Right Now?</h3>
+              <p className="text-slate-400 text-xs sm:text-sm max-w-xl mt-1 leading-relaxed">
+                Send your updated resume to our talent acquisition team for upcoming engineering and management openings.
+              </p>
+            </div>
+          </div>
           <button
+            type="button"
             onClick={() => handleOpenApplyModal({ title: 'General Career Application', type: 'Job' })}
-            className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl shadow-lg shadow-orange-500/20 transition-all text-xs sm:text-sm"
+            className="shrink-0 w-full md:w-auto inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-xs sm:text-sm"
           >
             <Upload className="w-4 h-4" />
             <span>Submit General Resume</span>
@@ -317,8 +339,44 @@ const Careers = () => {
             ) : (
               <form onSubmit={handleApplySubmit} className="space-y-4">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase text-orange-600 tracking-wider">Applying For</span>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h3>
+                  <span className="text-[11px] font-bold uppercase text-orange-600 tracking-wider">Applying For</span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight mt-0.5">{selectedJob.title}</h3>
+                  {selectedJob._id && (
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowJobDetailsInModal((prev) => !prev)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-orange-600 transition-colors"
+                      >
+                        <span>{showJobDetailsInModal ? 'Hide role details' : 'View full role details'}</span>
+                        {showJobDetailsInModal ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+                      {showJobDetailsInModal && (
+                        <div className="mt-2.5 p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs text-slate-600">
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 font-medium text-slate-700">
+                            <span>{selectedJob.location}</span>
+                            <span className="text-slate-300">•</span>
+                            <span>{selectedJob.experience}</span>
+                            <span className="text-slate-300">•</span>
+                            <span>{selectedJob.salary}</span>
+                          </div>
+                          {selectedJob.description && (
+                            <p className="leading-relaxed">{selectedJob.description}</p>
+                          )}
+                          {selectedJob.requirements && selectedJob.requirements.length > 0 && (
+                            <ul className="space-y-1 pt-1">
+                              {selectedJob.requirements.map((req, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <span className="w-1 h-1 rounded-full bg-orange-500 mt-1.5 shrink-0" />
+                                  <span>{req}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {errorMsg && (
