@@ -3,15 +3,14 @@ import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { API_BASE_URL } from '../student-app/config';
 import {
+  ArrowRight,
   Building2,
   Check,
   CheckCircle2,
   Copy,
   Globe,
   QrCode,
-  Send,
   ShieldCheck,
-  Sparkles,
   X
 } from 'lucide-react';
 
@@ -174,13 +173,13 @@ const InternshipApplyModal = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto relative"
+        className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
           aria-label="Close modal"
         >
           <X className="w-4 h-4" />
@@ -201,7 +200,7 @@ const InternshipApplyModal = ({
               </p>
             </div>
 
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl max-w-sm mx-auto text-left text-xs space-y-1.5">
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl max-w-sm mx-auto text-left text-xs space-y-1.5">
               <div className="flex justify-between border-b border-slate-200/70 pb-1.5">
                 <span className="text-slate-500 font-medium">Transaction ID:</span>
                 <span className="font-mono font-bold text-slate-900">{transactionId.trim()}</span>
@@ -225,132 +224,97 @@ const InternshipApplyModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-7 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors"
+              className="px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-colors"
             >
               Done & Return
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5 text-left">
-            <div className="pr-8">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-[10px] font-bold uppercase tracking-wider mb-1">
-                <Sparkles className="w-3 h-3 text-orange-500" />
-                <span>Direct Fast-Track Admissions</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            <div className="pr-8 pb-3 border-b border-slate-100">
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 {internshipTitle ? `Apply for ${internshipTitle}` : 'Apply for Industrial Internship'}
               </h3>
               <p className="text-slate-500 text-xs mt-0.5">
-                Fill out your details and complete the ₹1,000 UPI registration payment below.
+                Fill in your details below and verify your registration via UPI transaction ID.
               </p>
             </div>
 
-            {/* Registration Fee Strip */}
-            <div className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-orange-50 via-amber-50/50 to-slate-50 border border-orange-200/80 flex items-center justify-between gap-2">
-              <div>
-                <div className="text-[10px] font-bold uppercase text-orange-600 tracking-wider">Registration Fee</div>
-                <div className="text-xl font-black text-slate-900 flex items-baseline gap-1">
-                  ₹1,000 <span className="text-xs font-semibold text-slate-500">INR</span>
-                </div>
-              </div>
-              <div className="text-right text-[11px] leading-tight">
-                <div className="text-emerald-700 font-bold">Seat Reservation</div>
-                <div className="text-slate-500 font-medium">Project Training & Offer Letter</div>
-              </div>
-            </div>
-
             {errorMsg && (
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
                 {errorMsg}
               </div>
             )}
 
             {/* Internship Mode */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-                <span>Internship Mode *</span>
-                <span className="text-[10px] text-orange-600 font-bold uppercase tracking-wider">Select Preferred Track</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Internship Mode *
               </label>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80">
                 <button
                   type="button"
                   onClick={() => setInternshipMode('Offline')}
-                  className={`p-2.5 rounded-xl border-2 text-left transition-all flex items-start gap-2 ${
+                  className={`py-2 px-3 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                     internshipMode === 'Offline'
-                      ? 'border-orange-500 bg-orange-50/70 text-slate-900'
-                      : 'border-slate-200 hover:border-slate-300 bg-slate-50 text-slate-600'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  <div className={`w-3.5 h-3.5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${internshipMode === 'Offline' ? 'border-orange-500' : 'border-slate-300'}`}>
-                    {internshipMode === 'Offline' && <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />}
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                      <Building2 className="w-3.5 h-3.5 text-orange-600" />
-                      <span>Offline</span>
-                    </div>
-                    <div className="text-[10px] text-slate-500 leading-tight">In-Office / Lab, Jsr</div>
-                  </div>
+                  <Building2 className={`w-3.5 h-3.5 ${internshipMode === 'Offline' ? 'text-orange-600' : 'text-slate-400'}`} />
+                  <span>Offline (Jamshedpur)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setInternshipMode('Online')}
-                  className={`p-2.5 rounded-xl border-2 text-left transition-all flex items-start gap-2 ${
+                  className={`py-2 px-3 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
                     internshipMode === 'Online'
-                      ? 'border-emerald-500 bg-emerald-50/70 text-slate-900'
-                      : 'border-slate-200 hover:border-slate-300 bg-slate-50 text-slate-600'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  <div className={`w-3.5 h-3.5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${internshipMode === 'Online' ? 'border-emerald-500' : 'border-slate-300'}`}>
-                    {internshipMode === 'Online' && <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                      <Globe className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Online</span>
-                    </div>
-                    <div className="text-[10px] text-slate-500 leading-tight">100% Virtual Remote</div>
-                  </div>
+                  <Globe className={`w-3.5 h-3.5 ${internshipMode === 'Online' ? 'text-emerald-600' : 'text-slate-400'}`} />
+                  <span>Online (Remote)</span>
                 </button>
               </div>
             </div>
 
             {/* 1. Student Name * */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Student Name *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Student Name *</label>
               <input
                 type="text"
                 required
                 placeholder="e.g. Rahul Sharma"
                 value={candidateName}
                 onChange={(e) => setCandidateName(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
               />
             </div>
 
             {/* 2. Email ID * & 3. Mobile No * */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email ID *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Email ID *</label>
                 <input
                   type="email"
                   required
                   placeholder="e.g. rahul@gmail.com"
                   value={candidateEmail}
                   onChange={(e) => setCandidateEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Mobile No *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile No *</label>
                 <input
                   type="tel"
                   required
                   placeholder="e.g. +91 9876543210"
                   value={candidatePhone}
                   onChange={(e) => setCandidatePhone(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
                 />
               </div>
             </div>
@@ -358,49 +322,49 @@ const InternshipApplyModal = ({
             {/* 4. University Name * & 5. Highest Qualification * */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">University Name *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">University Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. NSU / Arka Jain / NIT"
                   value={universityName}
                   onChange={(e) => setUniversityName(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Highest Qualification *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Highest Qualification *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. B.Tech CSE / BCA / MCA"
                   value={highestQualification}
                   onChange={(e) => setHighestQualification(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
                 />
               </div>
             </div>
 
             {/* 6. Technical Skills (not required, no "(Optional)" label) */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Technical Skills</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Technical Skills</label>
               <input
                 type="text"
                 placeholder="e.g. HTML, CSS, JavaScript, React, Python, SQL"
                 value={technicalSkills}
                 onChange={(e) => setTechnicalSkills(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition-all"
               />
             </div>
 
             {/* 7. Domain Dropdown * */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Internship Domain *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Internship Domain *</label>
               <select
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 required
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-semibold text-slate-800"
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 font-medium transition-all"
               >
                 {PRESET_INTERNSHIP_DOMAINS.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -411,12 +375,12 @@ const InternshipApplyModal = ({
             {/* Duration * & Joining Date * */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Duration *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Duration *</label>
                 <select
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 font-medium transition-all"
                 >
                   <option value="1">1 Month</option>
                   <option value="2">2 Months</option>
@@ -425,28 +389,28 @@ const InternshipApplyModal = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Expected Joining Date *</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Expected Joining Date *</label>
                 <input
                   type="date"
                   required
                   value={joiningDate}
                   onChange={(e) => setJoiningDate(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:bg-white font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 font-medium transition-all"
                 />
               </div>
             </div>
 
             {/* 8. UPI QR Scanner + 9. Transaction ID * */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="p-4 rounded-xl bg-slate-50/90 border border-slate-200 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
                   <QrCode className="w-4 h-4 text-orange-600" />
                   <span>Scan QR &amp; Pay ₹1,000 Registration Fee *</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyUpi}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-orange-300 text-[11px] font-semibold text-slate-700 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-medium text-slate-700 transition-colors"
                 >
                   {copiedUpi ? (
                     <>
@@ -466,12 +430,12 @@ const InternshipApplyModal = ({
                 <img
                   src="/images/upi-scanner.jpg"
                   alt="PaulTech UPI Payment QR Code - 7209986943@hdfc"
-                  className="w-48 sm:w-52 rounded-xl border border-slate-200 shadow-sm bg-white"
+                  className="w-48 sm:w-52 rounded-lg border border-slate-200 bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Transaction ID *
                 </label>
                 <input
@@ -480,27 +444,27 @@ const InternshipApplyModal = ({
                   placeholder="Enter UPI Transaction ID / UTR Number"
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-orange-500 font-mono font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 font-mono transition-all"
                 />
               </div>
             </div>
 
             {/* Submit Actions */}
-            <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+            <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50"
+                className="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 disabled:opacity-50 inline-flex items-center gap-2 transition-colors"
+                className="px-5 py-2 rounded-lg bg-slate-900 hover:bg-orange-600 text-white font-semibold text-xs sm:text-sm disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors"
               >
-                <Send className="w-4 h-4" />
                 <span>{submitting ? 'Submitting...' : 'Submit Application'}</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </form>
