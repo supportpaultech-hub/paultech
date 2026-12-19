@@ -36,6 +36,7 @@ const PORT = process.env.PORT || 5000;
 
 app.disable('x-powered-by');
 app.set('etag', 'strong');
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(cors());

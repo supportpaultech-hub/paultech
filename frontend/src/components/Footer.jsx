@@ -309,12 +309,18 @@ const Footer = () => {
           </div>
 
           {/* Quick Legal & Portal Links */}
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-5 text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs">
             <Link 
               to="/admin" 
               className="text-orange-400 hover:text-orange-300 font-semibold px-2.5 py-1 rounded-md bg-orange-500/10 border border-orange-500/25 transition-colors"
             >
               PaulTech ERP
+            </Link>
+            <Link 
+              to="/student" 
+              className="text-emerald-400 hover:text-emerald-300 font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 transition-colors"
+            >
+              Internship ERP
             </Link>
             <Link 
               to="/contact" 
