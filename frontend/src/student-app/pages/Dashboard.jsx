@@ -119,7 +119,7 @@ export default function Dashboard({ user }) {
         <div>
           <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>Dashboard</h1>
           <p style={{ color: 'var(--text-secondary)', marginTop: '0.25rem', fontSize: '0.9rem' }}>
-            Welcome back, {user.role === 'ADMIN' ? 'Mrs. Daljeet Paul' : 'Developer'}
+            Welcome back, {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') ? 'Mrs. Daljeet Paul' : 'Developer'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>

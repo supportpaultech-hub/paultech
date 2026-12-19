@@ -22,9 +22,11 @@ const addEnquiry = async (req, res) => {
   }
 };
 
+const isStudentPortalAdmin = (role) => role === 'ADMIN' || role === 'STUDENT_ADMIN';
+
 // Update an enquiry (Admin only)
 const updateEnquiry = async (req, res) => {
-  if (req.user.role !== 'ADMIN') {
+  if (!isStudentPortalAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Only admins can update enquiries' });
   }
   
@@ -42,7 +44,7 @@ const updateEnquiry = async (req, res) => {
 
 // Delete an enquiry (Admin only)
 const deleteEnquiry = async (req, res) => {
-  if (req.user.role !== 'ADMIN') {
+  if (!isStudentPortalAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Only admins can delete enquiries' });
   }
   

@@ -15,7 +15,11 @@ export default function Login({ onLogin }) {
     setError('');
     
     try {
-      const res = await axios.post(`${API_BASE_URL}/api/auth/login`, { username, password });
+      const res = await axios.post(`${API_BASE_URL}/api/auth/login`, {
+        username: username.trim(),
+        password,
+        allowedRoles: ['ADMIN', 'STUDENT_ADMIN', 'DEVELOPER']
+      });
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('role', res.data.role);
       onLogin({ token: res.data.token, role: res.data.role });
@@ -51,7 +55,7 @@ export default function Login({ onLogin }) {
 
         <form onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-1.5 group">
-            <label className="block text-sm font-semibold text-slate-700">Username</label>
+            <label className="block text-sm font-semibold text-slate-700">Email ID or Username</label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-orange-600 transition-colors">
                 <FiUser size={18} />

@@ -247,7 +247,7 @@ export default function Enquiries({ user }) {
                 </td>
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'inline-flex', gap: '0.4rem', alignItems: 'center', justifyContent: 'flex-end' }}>
-                    {enquiry.status !== 'Converted' && user.role === 'ADMIN' && (
+                    {enquiry.status !== 'Converted' && (user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                       <button 
                         className="btn btn-primary" 
                         style={{ padding: '0.3rem 0.6rem', fontSize: '0.78rem', borderRadius: '8px', gap: '0.3rem' }}
@@ -258,7 +258,7 @@ export default function Enquiries({ user }) {
                         Convert
                       </button>
                     )}
-                    {user.role === 'ADMIN' && (
+                    {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                       <>
                         <button className="icon-action-btn" onClick={() => handleOpenEdit(enquiry)} title="Edit Enquiry">
                           <Edit size={15} />
@@ -324,7 +324,7 @@ export default function Enquiries({ user }) {
 
                 {/* Mobile Action Buttons Footer */}
                 <div style={{ display: 'flex', gap: '0.4rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-color)', alignItems: 'center' }}>
-                  {enquiry.status !== 'Converted' && user.role === 'ADMIN' && (
+                  {enquiry.status !== 'Converted' && (user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                     <button
                       type="button"
                       className="btn btn-primary"
@@ -336,7 +336,7 @@ export default function Enquiries({ user }) {
                     </button>
                   )}
 
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                     <button
                       type="button"
                       className="icon-action-btn"
@@ -347,7 +347,7 @@ export default function Enquiries({ user }) {
                     </button>
                   )}
 
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                     <button
                       type="button"
                       className="icon-action-btn"

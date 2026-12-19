@@ -6,11 +6,15 @@ const { logActivity } = require('./activityController');
 const escapeRegex = (str = '') => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const login = async (req, res) => {
-  const { username, password, requiredRole } = req.body;
+  const { username, password, requiredRole, allowedRoles } = req.body;
   try {
     const cleanUsername = (username || '').trim();
+    const identifierRegex = new RegExp(`^${escapeRegex(cleanUsername)}$`, 'i');
     const user = await User.findOne({
-      username: new RegExp(`^${escapeRegex(cleanUsername)}$`, 'i')
+      $or: [
+        { username: identifierRegex },
+        { email: identifierRegex }
+      ]
     });
     if (!user) {
       return res.status(400).json({ error: 'User not found' });
@@ -26,9 +30,14 @@ const login = async (req, res) => {
       await logActivity('Login Mismatch', `User ${username} (${user.role}) attempted login on ${requiredRole} portal`, 'security', username);
       return res.status(403).json({ error: `Access denied. ${user.role} credentials cannot be used for ${requiredRole} login.` });
     }
+
+    if (Array.isArray(allowedRoles) && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+      await logActivity('Login Mismatch', `User ${username} (${user.role}) attempted login on restricted portal`, 'security', username);
+      return res.status(403).json({ error: `Access denied. ${user.role} credentials cannot be used on this portal.` });
+    }
     
     const token = jwt.sign(
-      { id: user._id, username: user.username, role: user.role },
+      { id: user._id, username: user.username, email: user.email || '', role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );
@@ -40,7 +49,7 @@ const login = async (req, res) => {
       user: {
         id: user._id,
         username: user.username,
-        email: user.username,
+        email: user.email || user.username,
         firstName: user.firstName || 'Employee',
         lastName: user.lastName || '',
         name: user.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user.username,

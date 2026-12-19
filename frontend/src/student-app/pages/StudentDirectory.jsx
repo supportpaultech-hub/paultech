@@ -354,7 +354,7 @@ export default function StudentDirectory({ user }) {
             )}
           </Link>
           
-          {user.role === 'ADMIN' && (
+          {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
             <button className="btn btn-primary" onClick={handleOpenAdd} style={{ color: '#ffffff' }}>
               <Plus size={18} style={{ marginRight: '0.5rem', color: '#ffffff' }} />
               <span style={{ color: '#ffffff', fontWeight: 600 }}>Add Intern</span>
@@ -510,7 +510,7 @@ export default function StudentDirectory({ user }) {
                       <FileText size={16} />
                     </button>
 
-                    {user.role === 'ADMIN' && (
+                    {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                       <>
                         {/* Edit Student */}
                         <button 
@@ -623,7 +623,7 @@ export default function StudentDirectory({ user }) {
                     <span>📜</span> Offer
                   </button>
 
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                     <button
                       type="button"
                       className="icon-action-btn"
@@ -634,7 +634,7 @@ export default function StudentDirectory({ user }) {
                     </button>
                   )}
 
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'STUDENT_ADMIN') && (
                     <button
                       type="button"
                       className="icon-action-btn"

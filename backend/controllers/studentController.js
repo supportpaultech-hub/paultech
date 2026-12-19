@@ -17,9 +17,11 @@ const getAllStudents = async (req, res) => {
   }
 };
 
+const isStudentPortalAdmin = (role) => role === 'ADMIN' || role === 'STUDENT_ADMIN';
+
 // Add a new student (Admin only)
 const addStudent = async (req, res) => {
-  if (req.user.role !== 'ADMIN') {
+  if (!isStudentPortalAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Only admins can add students' });
   }
   
@@ -126,7 +128,7 @@ const addStudent = async (req, res) => {
 
 // Update a student (Admin only)
 const updateStudent = async (req, res) => {
-  if (req.user.role !== 'ADMIN') {
+  if (!isStudentPortalAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Only admins can update students' });
   }
   
@@ -206,7 +208,7 @@ const updateCertificate = async (req, res) => {
 
 // Delete a student (Admin only)
 const deleteStudent = async (req, res) => {
-  if (req.user.role !== 'ADMIN') {
+  if (!isStudentPortalAdmin(req.user.role)) {
     return res.status(403).json({ error: 'Only admins can delete students' });
   }
   

@@ -2,9 +2,10 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
+  email: { type: String, trim: true, lowercase: true, default: '' },
   password_hash: { type: String, required: true },
   plainPassword: { type: String },
-  role: { type: String, enum: ['ADMIN', 'DEVELOPER', 'EMPLOYEE'], required: true },
+  role: { type: String, enum: ['ADMIN', 'STUDENT_ADMIN', 'DEVELOPER', 'EMPLOYEE'], required: true },
   
   // IT Employee specific fields
   employeeId: { type: String },
@@ -27,5 +28,6 @@ const userSchema = new mongoose.Schema({
 
 userSchema.index({ role: 1, createdAt: 1, _id: 1 });
 userSchema.index({ employeeId: 1 });
+userSchema.index({ email: 1 });
 
 module.exports = mongoose.model('User', userSchema);
