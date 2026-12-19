@@ -198,9 +198,9 @@ export default function Dashboard({ user }) {
   // Donut breakdown data
   const breakdown = useMemo(() => {
     const rows = [
-      { name: 'Active Interns', value: stats.activeStudents, color: '#0d9488' },
-      { name: 'Pending Applications', value: stats.pendingApps, color: '#c2410c' },
-      { name: 'Completed / Past', value: stats.completedStudents, color: '#15803d' }
+      { name: 'Active Interns', value: stats.activeStudents, color: '#f97316' },
+      { name: 'Pending Applications', value: stats.pendingApps, color: '#f59e0b' },
+      { name: 'Completed / Past', value: stats.completedStudents, color: '#10b981' }
     ];
     const total = rows.reduce((sum, r) => sum + r.value, 0);
     const chartData =
@@ -285,7 +285,7 @@ export default function Dashboard({ user }) {
               color: 'var(--text-secondary)'
             }}
           >
-            <Calendar size={14} style={{ color: '#0f766e' }} />
+            <Calendar size={14} style={{ color: '#f97316' }} />
             <span>{formatHeaderDateTime(now)}</span>
           </div>
 
@@ -298,7 +298,7 @@ export default function Dashboard({ user }) {
               gap: '0.45rem',
               padding: '0.5rem 0.95rem',
               borderRadius: '8px',
-              background: '#0f766e',
+              background: '#f97316',
               color: '#ffffff',
               border: 'none',
               fontSize: '0.8rem',
@@ -319,7 +319,7 @@ export default function Dashboard({ user }) {
           className="stat-card-refined"
           onClick={() => navigate('/student/students')}
           style={{
-            '--card-accent': '#0d9488',
+            '--card-accent': '#f97316',
             cursor: 'pointer',
             padding: '1rem 1.15rem'
           }}
@@ -347,8 +347,8 @@ export default function Dashboard({ user }) {
                 width: '36px',
                 height: '36px',
                 borderRadius: '9px',
-                background: 'rgba(13, 148, 136, 0.1)',
-                color: '#0d9488',
+                background: 'rgba(249, 115, 22, 0.1)',
+                color: '#f97316',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
@@ -644,9 +644,9 @@ export default function Dashboard({ user }) {
                   fontWeight: 600,
                   padding: '0.2rem 0.6rem',
                   borderRadius: '9999px',
-                  background: 'rgba(13, 148, 136, 0.1)',
-                  color: '#0f766e',
-                  border: '1px solid rgba(13, 148, 136, 0.25)'
+                  background: 'rgba(249, 115, 22, 0.1)',
+                  color: '#ea580c',
+                  border: '1px solid rgba(249, 115, 22, 0.25)'
                 }}
               >
                 Today: {todayEnrolled} Activity
@@ -680,15 +680,15 @@ export default function Dashboard({ user }) {
             }}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#0d9488' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#f97316' }} />
               Enrolled Interns
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#c2410c' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#334155' }} />
               New Applications
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#15803d' }} />
+              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#10b981' }} />
               Enquiries
             </span>
           </div>
@@ -698,8 +698,8 @@ export default function Dashboard({ user }) {
               <AreaChart data={trendData} margin={{ top: 8, right: 10, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="enrolledFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0d9488" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#0d9488" stopOpacity={0.01} />
+                    <stop offset="5%" stopColor="#f97316" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#f97316" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -729,32 +729,32 @@ export default function Dashboard({ user }) {
                   type="monotone"
                   dataKey="enrolled"
                   name="Enrolled Interns"
-                  stroke="#0d9488"
+                  stroke="#f97316"
                   strokeWidth={2.2}
                   fillOpacity={1}
                   fill="url(#enrolledFill)"
-                  dot={{ r: 3, fill: '#0d9488', strokeWidth: 0 }}
+                  dot={{ r: 3, fill: '#f97316', strokeWidth: 0 }}
                   activeDot={{ r: 5 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="applications"
                   name="New Applications"
-                  stroke="#c2410c"
+                  stroke="#334155"
                   strokeWidth={2}
                   strokeDasharray="4 4"
                   fill="none"
-                  dot={{ r: 2.5, fill: '#c2410c', strokeWidth: 0 }}
+                  dot={{ r: 2.5, fill: '#334155', strokeWidth: 0 }}
                 />
                 <Area
                   type="monotone"
                   dataKey="enquiries"
                   name="Enquiries"
-                  stroke="#15803d"
+                  stroke="#10b981"
                   strokeWidth={2}
                   strokeDasharray="2 3"
                   fill="none"
-                  dot={{ r: 2.5, fill: '#15803d', strokeWidth: 0 }}
+                  dot={{ r: 2.5, fill: '#10b981', strokeWidth: 0 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -919,7 +919,7 @@ export default function Dashboard({ user }) {
           >
             {domainData.map((item) => {
               const pct = item.count > 0 ? Math.round((item.count / maxDomainCount) * 100) : 0;
-              const barColor = activeTab === 'interns' ? '#0f766e' : '#c2410c';
+              const barColor = activeTab === 'interns' ? '#f97316' : '#334155';
 
               return (
                 <div
@@ -1099,8 +1099,8 @@ export default function Dashboard({ user }) {
                       background:
                         enq.status === 'Converted'
                           ? 'rgba(22, 163, 74, 0.12)'
-                          : 'rgba(13, 148, 136, 0.12)',
-                      color: enq.status === 'Converted' ? '#15803d' : '#0f766e'
+                          : 'rgba(249, 115, 22, 0.12)',
+                      color: enq.status === 'Converted' ? '#15803d' : '#ea580c'
                     }}
                   >
                     {enq.status || 'New'}
@@ -1203,7 +1203,7 @@ export default function Dashboard({ user }) {
                         <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
                           {item.email || item.phone || 'No contact'}
                           {item.college && (
-                            <span style={{ marginLeft: '6px', color: '#0f766e', fontWeight: 500 }}>
+                            <span style={{ marginLeft: '6px', color: '#ea580c', fontWeight: 500 }}>
                               · {item.college}
                             </span>
                           )}

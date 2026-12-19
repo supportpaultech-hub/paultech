@@ -76,9 +76,9 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
     gap: '0.65rem',
     padding: '0.58rem 0.75rem',
     borderRadius: '8px',
-    background: active ? 'rgba(20, 184, 166, 0.14)' : 'transparent',
-    border: active ? '1px solid rgba(217, 119, 6, 0.45)' : '1px solid transparent',
-    color: active ? '#ffffff' : '#cbd5e1',
+    background: active ? 'rgba(249, 115, 22, 0.1)' : 'transparent',
+    border: active ? '1px solid rgba(249, 115, 22, 0.35)' : '1px solid transparent',
+    color: active ? '#ea580c' : 'var(--text-secondary)',
     fontWeight: active ? 600 : 500,
     fontSize: '0.84rem',
     textDecoration: 'none',
@@ -90,7 +90,8 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
     fontWeight: 700,
     letterSpacing: '0.09em',
     textTransform: 'uppercase',
-    color: 'rgba(148, 163, 184, 0.7)',
+    color: 'var(--text-secondary)',
+    opacity: 0.75,
     padding: '0.2rem 0.75rem 0.35rem'
   };
 
@@ -107,13 +108,13 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
         <X size={16} />
       </button>
 
-      {/* Compact Brand Header matching Executive Control Desk */}
+      {/* Brand Header */}
       <div
         className="sidebar-header"
         style={{
           marginBottom: '1rem',
           paddingBottom: '0.9rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--border-color)',
           flexShrink: 0
         }}
       >
@@ -124,6 +125,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               height: '36px',
               borderRadius: '8px',
               background: '#ffffff',
+              border: '1px solid var(--border-color)',
               padding: '4px',
               display: 'flex',
               alignItems: 'center',
@@ -142,26 +144,26 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               style={{
                 fontSize: '0.88rem',
                 fontWeight: 700,
-                color: '#f8fafc',
+                color: 'var(--text-primary)',
                 lineHeight: 1.2,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis'
               }}
             >
-              PaulTech Desk
+              PaulTech ERP
             </div>
             <div
               style={{
                 fontSize: '0.64rem',
-                fontWeight: 600,
+                fontWeight: 700,
                 letterSpacing: '0.08em',
-                color: '#94a3b8',
+                color: '#ea580c',
                 textTransform: 'uppercase',
                 marginTop: '2px'
               }}
             >
-              INTERNSHIP ERP
+              INTERNSHIP PORTAL
             </div>
           </div>
         </div>
@@ -179,7 +181,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <LayoutDashboard
                   size={17}
-                  style={{ color: isDashboardActive ? '#f59e0b' : '#94a3b8' }}
+                  style={{ color: isDashboardActive ? '#f97316' : 'var(--text-secondary)' }}
                 />
                 <span>Dashboard</span>
               </div>
@@ -198,14 +200,14 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <GraduationCap
                   size={17}
-                  style={{ color: isActive('/student/applications') ? '#f59e0b' : '#94a3b8' }}
+                  style={{ color: isActive('/student/applications') ? '#f97316' : 'var(--text-secondary)' }}
                 />
                 <span>Applications</span>
               </div>
               {pendingAppsCount > 0 && (
                 <span
                   style={{
-                    background: '#ea580c',
+                    background: '#f97316',
                     color: '#ffffff',
                     fontSize: '0.68rem',
                     fontWeight: 700,
@@ -228,7 +230,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <Users
                   size={17}
-                  style={{ color: isActive('/student/students') ? '#f59e0b' : '#94a3b8' }}
+                  style={{ color: isActive('/student/students') ? '#f97316' : 'var(--text-secondary)' }}
                 />
                 <span>Students Directory</span>
               </div>
@@ -242,7 +244,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <HelpCircle
                   size={17}
-                  style={{ color: isActive('/student/enquiries') ? '#f59e0b' : '#94a3b8' }}
+                  style={{ color: isActive('/student/enquiries') ? '#f97316' : 'var(--text-secondary)' }}
                 />
                 <span>Enquiries</span>
               </div>
@@ -264,12 +266,12 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
                 width: '100%',
                 cursor: 'pointer',
                 textAlign: 'left',
-                color: '#34d399'
+                color: '#107c41'
               }}
               title="Export student records to Excel"
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <FileSpreadsheet size={17} style={{ color: '#34d399' }} />
+                <FileSpreadsheet size={17} style={{ color: '#107c41' }} />
                 <span>Export Excel</span>
               </div>
             </button>
@@ -283,7 +285,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
         style={{
           marginTop: 'auto',
           paddingTop: '0.85rem',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--border-color)',
           flexShrink: 0,
           display: 'flex',
           flexDirection: 'column',
@@ -298,7 +300,8 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
             gap: '0.6rem',
             padding: '0.45rem 0.5rem',
             borderRadius: '8px',
-            background: 'rgba(255, 255, 255, 0.04)'
+            background: 'var(--bg-primary)',
+            border: '1px solid var(--border-color)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
@@ -306,8 +309,8 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               style={{
                 width: '32px',
                 height: '32px',
-                borderRadius: '50%',
-                background: '#0f766e',
+                borderRadius: '8px',
+                background: '#f97316',
                 color: '#ffffff',
                 fontSize: '0.72rem',
                 fontWeight: 700,
@@ -324,7 +327,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
                 style={{
                   fontSize: '0.78rem',
                   fontWeight: 600,
-                  color: '#f8fafc',
+                  color: 'var(--text-primary)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis'
@@ -332,7 +335,7 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
               >
                 {isStudentAdmin ? 'Mrs. Daljeet Paul' : 'Developer'}
               </div>
-              <div style={{ fontSize: '0.67rem', color: '#94a3b8' }}>
+              <div style={{ fontSize: '0.67rem', color: 'var(--text-secondary)' }}>
                 {isStudentAdmin ? 'hr@gmail.com' : 'developer@gmail.com'}
               </div>
             </div>
@@ -343,9 +346,9 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
             onClick={onToggleDarkMode}
             title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#e2e8f0',
+              background: 'var(--bg-secondary)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-secondary)',
               borderRadius: '6px',
               width: '28px',
               height: '28px',
@@ -371,9 +374,9 @@ export default function Sidebar({ user, onLogout, isOpen, onClose, darkMode, onT
             width: '100%',
             padding: '0.55rem 0.75rem',
             borderRadius: '8px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            color: '#f87171',
+            background: 'var(--bg-secondary)',
+            border: '1px solid var(--border-color)',
+            color: '#ef4444',
             fontSize: '0.8rem',
             fontWeight: 600,
             cursor: 'pointer',
