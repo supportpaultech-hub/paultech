@@ -21,7 +21,8 @@ import {
   Sparkles,
   Filter,
   CheckCircle2,
-  XCircle
+  XCircle,
+  Trash2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { exportToExcel } from '../utils/exportToExcel';
@@ -178,6 +179,26 @@ export default function Applications({ user }) {
     } catch (err) {
       console.error('Error rejecting application:', err);
       alert('Failed to reject application.');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleDelete = async (app) => {
+    if (!window.confirm(`Permanently delete ${app.candidateName}'s application from history?`)) return;
+
+    try {
+      setActionLoadingId(app._id);
+      await axios.delete(`${API_BASE_URL}/api/jobs/applications/${app._id}`, {
+        headers: { Authorization: `Bearer ${user?.token}` }
+      });
+      if (selectedApp?._id === app._id) {
+        setSelectedApp(null);
+      }
+      setApplications((prev) => prev.filter((item) => item._id !== app._id));
+    } catch (err) {
+      console.error('Error deleting application:', err);
+      alert(err.response?.data?.error || 'Failed to delete application.');
     } finally {
       setActionLoadingId(null);
     }
@@ -495,6 +516,23 @@ export default function Applications({ user }) {
                             </button>
                           </>
                         )}
+
+                        {isRejected && (
+                          <button
+                            type="button"
+                            className="icon-action-btn"
+                            disabled={isLoading}
+                            onClick={() => handleDelete(app)}
+                            style={{
+                              color: '#dc2626',
+                              borderColor: 'rgba(220, 38, 38, 0.35)',
+                              background: '#fef2f2'
+                            }}
+                            title="Delete from History"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -607,7 +645,7 @@ export default function Applications({ user }) {
                     {app.college && <span>🎓 {app.college}</span>}
                   </div>
 
-                  {/* Accept / Reject Action Footer */}
+                  {/* Accept / Reject / Delete Action Footer */}
                   {isPending && (
                     <div style={{ display: 'flex', gap: '0.5rem', paddingTop: '0.55rem', borderTop: '1px solid var(--border-color)', marginTop: '0.4rem' }}>
                       <button
@@ -629,6 +667,26 @@ export default function Applications({ user }) {
                       >
                         <Send size={13} style={{ marginRight: '0.3rem' }} />
                         {isLoading ? 'Sending...' : 'Accept Candidate'}
+                      </button>
+                    </div>
+                  )}
+
+                  {isRejected && (
+                    <div style={{ display: 'flex', paddingTop: '0.55rem', borderTop: '1px solid var(--border-color)', marginTop: '0.4rem' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={isLoading}
+                        onClick={() => handleDelete(app)}
+                        style={{
+                          width: '100%',
+                          color: '#dc2626',
+                          borderColor: 'rgba(220, 38, 38, 0.35)',
+                          fontSize: '0.78rem'
+                        }}
+                      >
+                        <Trash2 size={14} />
+                        <span>{isLoading ? 'Deleting...' : 'Delete from History'}</span>
                       </button>
                     </div>
                   )}
@@ -787,6 +845,19 @@ export default function Applications({ user }) {
                     <span>📜</span>
                     Preview Offer Letter
                   </button>
+
+                  {selectedApp.status === 'Rejected' && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={actionLoadingId === selectedApp._id}
+                      onClick={() => handleDelete(selectedApp)}
+                      style={{ borderRadius: '8px' }}
+                    >
+                      <Trash2 size={14} />
+                      <span>{actionLoadingId === selectedApp._id ? 'Deleting...' : 'Delete Permanently'}</span>
+                    </button>
+                  )}
 
                   {(!selectedApp.status || selectedApp.status === 'Pending' || selectedApp.status === 'Pending Review') && (
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
